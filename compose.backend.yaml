@@ -49,8 +49,8 @@ networks:
 volumes:
   api-credentials:
     external: true
-    name: ${KIT_MONGO_HOST:?Set KIT_MONGO_HOST}-api
+    name: ${KIT_MONGO_HOST}-api
   worker-credentials:
     external: true
-    name: ${KIT_MONGO_HOST:?Set KIT_MONGO_HOST}-worker
+    name: ${KIT_MONGO_HOST}-worker
   objects:
