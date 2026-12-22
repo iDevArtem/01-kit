@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from pymongo import AsyncMongoClient
 from pymongo.errors import PyMongoError
 from starlette.exceptions import HTTPException
+from starlette.middleware.cors import CORSMiddleware
 
 from migrations.runner import ready
 from product.config import PRODUCT
@@ -111,6 +112,16 @@ def build_api(settings: BaseSettings | None = None) -> FastAPI:
             }
         )
         return response
+
+    if settings and settings.origin.startswith("https://"):
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=[settings.origin],
+            allow_credentials=True,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=["Content-Type", "X-CSRF-Token", "X-Upload-Id"],
+            expose_headers=["X-Request-Id", "Retry-After"],
+        )
 
     @app.exception_handler(Exception)
     async def internal(request, exc):

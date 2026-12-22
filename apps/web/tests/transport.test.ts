@@ -3,6 +3,41 @@ import { createClient } from "@zeroone-delivery/api-client";
 import type { paths } from "../lib/schema";
 import type { Session } from "../lib/api";
 
+it("uses the configured HTTPS API for sessions, binary uploads, previews and downloads", async () => {
+  const origin = "https://api.demo.invalid";
+  vi.resetModules();
+  vi.stubEnv("NEXT_PUBLIC_API_ORIGIN", origin);
+  const send = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubGlobal("fetch", send);
+  try {
+    const { request } = await import("@/lib/api");
+    const { contentUrl } = await import("@/lib/uploads");
+    await request("get", "/api/session", {});
+    expect(send.mock.calls[0][0]).toBe(origin + "/api/session");
+    expect(send.mock.calls[0][1]).toMatchObject({ mode: "cors", credentials: "include", redirect: "error" });
+    await request("put", "/api/uploads/data", { csrf: "proof" }, new Blob(["file"]), "ticket");
+    const [url, init] = send.mock.calls[1];
+    expect(url).toBe(origin + "/api/uploads/data");
+    expect(new Headers(init?.headers).get("X-CSRF-Token")).toBe("proof");
+    expect(new Headers(init?.headers).get("X-Upload-Id")).toBe("ticket");
+    expect(contentUrl("a&b", true)).toBe(origin + "/api/files/content?versionId=a%26b&preview=true");
+    expect(contentUrl("id")).toBe(origin + "/api/files/content?versionId=id&preview=false");
+  } finally {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  }
+});
+
+it("keeps local sessions same-origin and rejects unsafe API origins", async () => {
+  const send = vi.fn<typeof fetch>().mockResolvedValue(Response.json({}));
+  await createClient<paths>(send)("get", "/api/session", {});
+  expect(send.mock.calls[0][1]).toMatchObject({ credentials: "same-origin", mode: "same-origin" });
+  for (const origin of ["http://api.demo.invalid", "https://api.demo.invalid/api", "https://a@b.test"]) {
+    expect(() => createClient<paths>(send, undefined, origin)).toThrow();
+  }
+});
+
 it("recovers a failed bootstrap and clears a later sync error without renewing the session", async () => {
   const { sessionReader } = await import("@/components/session");
   const latest: { current: Session | null } = { current: null };

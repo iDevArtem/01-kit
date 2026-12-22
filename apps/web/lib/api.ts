@@ -1,4 +1,4 @@
-import { createClient } from "@zeroone-delivery/api-client";
+import { createClient, type ApiError } from "@zeroone-delivery/api-client";
 import type { components, paths } from "./schema";
 
 export type Model = components["schemas"];
@@ -23,11 +23,13 @@ export function sessionChanged() {
   active?.invalidate();
 }
 
-export const request = createClient<paths>((...args) => fetch(...args), () => {
+export const apiOrigin = process.env.NEXT_PUBLIC_API_ORIGIN ?? "";
+
+function observeSession() {
   const scope = active;
   if (!scope) return;
   const generation = scope.generation();
-  return ({ code }) => {
+  return ({ code }: ApiError) => {
     if (
       scope === active &&
       scope.generation() === generation &&
@@ -35,4 +37,6 @@ export const request = createClient<paths>((...args) => fetch(...args), () => {
     )
       scope.invalidate();
   };
-});
+}
+
+export const request = createClient<paths>((...args) => fetch(...args), observeSession, apiOrigin);

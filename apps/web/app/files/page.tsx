@@ -90,7 +90,7 @@ function Version({ version: v }: { version: Model["FileVersion"] }) {
   return (
     <div className="file-version">
       {v.preview ? (
-        <img loading="lazy" width={48} height={48} src={contentUrl(v.id, true)} alt="" />
+        <img crossOrigin="use-credentials" loading="lazy" width={48} height={48} src={contentUrl(v.id, true)} alt="" />
       ) : (
         <span className="document">
           <FileText size={21} />

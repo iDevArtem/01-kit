@@ -53,8 +53,14 @@ async function failure(response: Response) {
 
 type ObserveSession = () => ((error: ApiError) => void) | undefined;
 
-export function createClient<Paths>(fetcher: typeof fetch = fetch, observe?: ObserveSession) {
-  return transport<Paths>(fetcher, observe);
+export function createClient<Paths>(
+  fetcher: typeof fetch = fetch,
+  observe?: ObserveSession,
+  apiOrigin = "",
+) {
+  if (apiOrigin && (!apiOrigin.startsWith("https://") || new URL(apiOrigin).origin !== apiOrigin))
+    throw new ApiError("request.invalid");
+  return transport<Paths>(fetcher, observe, undefined, apiOrigin);
 }
 
 export function createBearerClient<Paths>(token: string, fetcher: typeof fetch = fetch) {
@@ -62,7 +68,7 @@ export function createBearerClient<Paths>(token: string, fetcher: typeof fetch =
   return transport<Pick<Paths, Extract<keyof Paths, `/api/v1/${string}`>>>(fetcher, undefined, token);
 }
 
-function transport<Paths>(fetcher: typeof fetch, observe?: ObserveSession, token?: string) {
+function transport<Paths>(fetcher: typeof fetch, observe?: ObserveSession, token?: string, origin = "") {
   return async function request<M extends Method, P extends Routes<Paths, M>>(
     method: M,
     path: P,
@@ -90,14 +96,15 @@ function transport<Paths>(fetcher: typeof fetch, observe?: ObserveSession, token
     for (const [key, value] of Object.entries(options.query ?? {})) {
       if (value != null) query.set(key, String(value));
     }
-    const response = await fetcher(query.size ? path + "?" + query.toString() : path, {
+    const url = origin + path + (query.size ? "?" + query.toString() : "");
+    const response = await fetcher(url, {
       method: method.toUpperCase(),
       headers,
       body: binary ? args[0] : JSON.stringify(args[0]),
       signal: options.signal,
       cache: "no-store",
-      credentials: token ? "omit" : "same-origin",
-      mode: "same-origin",
+      credentials: token ? "omit" : origin ? "include" : "same-origin",
+      mode: origin ? "cors" : "same-origin",
       redirect: "error",
     }).catch((error: unknown) => {
       if (options.signal?.aborted) throw error;

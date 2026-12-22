@@ -3,8 +3,59 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from conftest import browser, credentials, register
+from httpx import ASGITransport, AsyncClient
+from test_operations import environment
+
+from migrations.runner import migrate
+from product.api import build_api
+from product.runtime import server_settings
 
 pytestmark = pytest.mark.asyncio
+
+
+async def test_api_subdomain_session_and_upload_preflight(db, mongo_uri, reference_profiles):
+    await migrate(db)
+    web = "https://demo.invalid"
+    other = "https://untrusted.demo.invalid"
+    config = server_settings(
+        environment() | {"KIT_ACCOUNT_EMAIL": "false", "KIT_REGISTRATION": "open"}
+    ).model_copy(update={"mongo_uri": mongo_uri, "database": db.name})
+    api = build_api(config)
+    async with (
+        api.router.lifespan_context(api),
+        AsyncClient(
+            transport=ASGITransport(app=api),
+            base_url="https://api.demo.invalid",
+            headers={"Origin": web},
+        ) as client,
+    ):
+        preflight = {
+            "Access-Control-Request-Method": "PUT",
+            "Access-Control-Request-Headers": "content-type,x-csrf-token,x-upload-id",
+        }
+        options = await client.options("/api/uploads/data", headers=preflight)
+        assert options.status_code == 200
+        assert options.headers["access-control-allow-origin"] == web
+        assert options.headers["access-control-allow-credentials"] == "true"
+        for invalid in ({"Origin": other}, {"Access-Control-Request-Headers": "authorization"}):
+            denied = await client.options("/api/uploads/data", headers=preflight | invalid)
+            assert denied.status_code == 400
+        guest = await client.get("/api/session")
+        cookie = guest.headers["set-cookie"].lower()
+        assert all(flag in cookie for flag in ("secure", "httponly", "samesite=lax", "path=/api"))
+        assert "domain=" not in cookie
+        assert guest.headers["access-control-allow-origin"] == web
+        assert "Retry-After" in guest.headers["access-control-expose-headers"]
+        assert "X-Request-Id" in guest.headers["access-control-expose-headers"]
+        client.headers["x-csrf-token"] = guest.json()["csrfToken"]
+        await register(client, credentials())
+        denied = await client.post("/api/auth/logout", headers={"Origin": other})
+        assert denied.status_code == 403 and "access-control-allow-origin" not in denied.headers
+        stale = await client.post("/api/auth/logout", headers={"X-CSRF-Token": "wrong"})
+        assert stale.status_code == 403 and stale.headers["access-control-allow-origin"] == web
+        assert (await client.get("/api/session/current")).status_code == 200
+        assert (await client.post("/api/auth/logout")).status_code == 204
+        assert (await client.get("/api/session/current")).status_code == 401
 
 
 async def test_registration_and_csrf(app, db):

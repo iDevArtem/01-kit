@@ -46,7 +46,7 @@ def peer(request: Request):
 
 
 def cookie(request: Request, response: Response, issued: Session):
-    # This application only binds to the local HTTP loopback, never a public host.
+    # Keep the cookie host-only, including when Web uses an API subdomain.
     response.set_cookie(
         request.app.state.settings.cookie_name,
         issued.cookie,

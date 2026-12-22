@@ -190,6 +190,14 @@ class ProductTests(unittest.TestCase):
         )
         self.assertFalse(any(x.is_symlink() for x in self.app.rglob("*")))
         for name in (
+            "deploy/mongo/compose.yaml",
+            "deploy/mongo/prepare.sh",
+            "backend/Dockerfile",
+            "apps/web/Dockerfile",
+        ):
+            self.assertTrue((self.app / name).is_file(), name)
+        self.assertFalse((self.app / "compose.backend.yaml").exists())
+        for name in (
             ".local",
             ".env",
             "private.md",

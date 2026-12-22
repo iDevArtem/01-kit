@@ -1,5 +1,5 @@
-version = "1.2.0"
-notes = "Coolify MongoDB resource, pre-traffic API migrations and worker readiness. Review runtime, startup, images, tests and deployment settings together. No API or schema version changes."
+version = "1.3.0"
+notes = "Independent API, worker and Web Dockerfile deployments, optional API subdomain and MongoDB client mounts. Preserve existing volumes and verify storage before switching."
 
 files = [
   ".dockerignore",
@@ -180,11 +180,11 @@ files = [
   "backend/tests/test_security.py",
   "backend/tests/test_teams.py",
   "backend/uv.lock",
-  "compose.backend.yaml",
   "contracts/openapi.json",
   "deploy/mongo/.dockerignore",
   "deploy/mongo/Dockerfile",
   "deploy/mongo/compose.yaml",
+  "deploy/mongo/prepare.sh",
   "deploy/mongo/setup.js",
   "deploy/mongo/start.sh",
   "docs/architecture.md",

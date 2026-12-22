@@ -20,6 +20,26 @@ services:
       timeout: 10s
       start_period: 90s
       retries: 4
+  prepare:
+    build: .
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint: ["/opt/kit/prepare.sh"]
+    restart: "no"
+    network_mode: none
+    read_only: true
+    user: "0:10001"
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      KIT_DATABASE: ${KIT_DATABASE:?Set KIT_DATABASE}
+      KIT_MONGO_HOST: ${KIT_MONGO_HOST:?Set KIT_MONGO_HOST}
+    volumes:
+      - api:/clients/api:ro
+      - worker:/clients/worker:ro
+      - /srv/01-kit/${KIT_MONGO_HOST}:/exports
 networks:
   private:
     external: true

@@ -1,5 +1,5 @@
 import { ApiError } from "@zeroone-delivery/api-client";
-import { request, type Model } from "./api";
+import { apiOrigin, request, type Model } from "./api";
 import { begin, digest } from "./pending";
 
 const images = ["image/png", "image/jpeg", "image/webp"] as const;
@@ -8,7 +8,7 @@ export const imageAccept = images.join(",");
 export const fileAccept = formats.join(",");
 
 export function contentUrl(id: string, preview = false) {
-  return "/api/files/content?" + new URLSearchParams({ versionId: id, preview: String(preview) });
+  return apiOrigin + "/api/files/content?" + new URLSearchParams({ versionId: id, preview: String(preview) });
 }
 
 export async function upload(

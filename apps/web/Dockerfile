@@ -16,6 +16,7 @@ FROM deps AS builder
 COPY packages/ packages/
 COPY product.json ./
 COPY apps/web/ apps/web/
+ARG NEXT_PUBLIC_API_ORIGIN
 RUN --network=none pnpm build
 
 FROM base AS web

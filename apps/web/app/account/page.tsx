@@ -102,7 +102,7 @@ function Identity({ user }: { user: Profile }) {
           name={user.displayName}
           size="lg"
           image={
-            version ? <img src={contentUrl(version, true)} width={72} height={72} alt="" /> : undefined
+            version ? <img crossOrigin="use-credentials" src={contentUrl(version, true)} width={72} height={72} alt="" /> : undefined
           }
         />
       </div>
