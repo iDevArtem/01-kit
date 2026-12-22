@@ -36,9 +36,17 @@ def test_username_boundaries_ascii_and_case():
 
 
 def test_length_after_normalization_and_no_trimming():
-    assert new_password(" " + "я" * 13 + " ") == " " + "я" * 13 + " "
+    assert new_password(" " + "я" * 6 + " ") == " " + "я" * 6 + " "
+    assert new_password("e\u0301" * 8) == "é" * 8
     assert new_password("e\u0301" * 128) == "é" * 128
-    for password in ("e\u0301" * 14, "ю" * 129, "123456789012345", "PasswordPassword"):
+    for password in (
+        "e\u0301" * 7,
+        "ю" * 129,
+        "12345678",
+        "Password",
+        "123456789012345",
+        "PasswordPassword",
+    ):
         with pytest.raises(ValueError):
             new_password(password)
 

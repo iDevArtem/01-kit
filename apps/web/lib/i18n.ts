@@ -1,3 +1,4 @@
+import policy from "./credentials.json";
 import { name as productName } from "./product";
 import { ApiError } from "@zeroone-delivery/api-client";
 import type { Locale, Theme } from "./api";
@@ -9,6 +10,8 @@ export const languages = { en: "English", ru: "Русский", uk: "Украї�
 export const locales = Object.keys(languages) as Locale[];
 export const themes: Theme[] = ["light", "dark"];
 export const localeOf = (value?: string): Locale => (value === "uk" || value === "ru" ? value : "en");
+
+const { minPassword, maxPassword } = policy;
 
 const en = {
   integrations: "Integrations",
@@ -243,7 +246,7 @@ const en = {
   passwordInput: "Enter your password",
   newPassword: "New password",
   createPassword: "Create a password",
-  passwordHint: "Use 15–128 characters. A long phrase works well.",
+  passwordHint: `Use ${minPassword}–${maxPassword} characters. A long phrase works well.`,
   confirm: "Confirm password",
   confirmInput: "Repeat your password",
   reset: "Reset password",
@@ -347,7 +350,7 @@ const en = {
   reserved: "Use 3–32 letters (A–Z), digits or underscores. Some names are reserved.",
   invalid: "Check your username or email and password.",
   invalidCode: "Check the username and recovery code.",
-  weak: "Use a less common password of 15–128 characters.",
+  weak: `Use a less common password of ${minPassword}–${maxPassword} characters.`,
   taken: "That username is already in use.",
   expired: "Your session changed. Reload the page.",
   conflict: "This profile changed in another tab. Reload to see the latest version.",
@@ -592,7 +595,7 @@ const ru: Copy = {
   passwordInput: "Введите пароль",
   newPassword: "Новый пароль",
   createPassword: "Придумайте пароль",
-  passwordHint: "От 15 до 128 символов. Подойдёт длинная фраза.",
+  passwordHint: `От ${minPassword} до ${maxPassword} символов. Подойдёт длинная фраза.`,
   confirm: "Подтвердите пароль",
   confirmInput: "Повторите пароль",
   reset: "Сменить пароль",
@@ -697,7 +700,7 @@ const ru: Copy = {
     "Введите от 3 до 32 латинских букв, цифр или знаков подчёркивания. Некоторые имена зарезервированы.",
   invalid: "Проверьте логин или почту и пароль.",
   invalidCode: "Проверьте логин и код восстановления.",
-  weak: "Выберите менее распространённый пароль длиной от 15 до 128 символов.",
+  weak: `Выберите менее распространённый пароль длиной от ${minPassword} до ${maxPassword} символов.`,
   taken: "Этот логин уже занят.",
   expired: "Сессия изменилась. Обновите страницу.",
   conflict: "Профиль изменился в другой вкладке. Обновите страницу.",
@@ -942,7 +945,7 @@ const uk: Copy = {
   passwordInput: "Введіть пароль",
   newPassword: "Новий пароль",
   createPassword: "Придумайте пароль",
-  passwordHint: "Від 15 до 128 символів. Підійде довга фраза.",
+  passwordHint: `Від ${minPassword} до ${maxPassword} символів. Підійде довга фраза.`,
   confirm: "Підтвердіть пароль",
   confirmInput: "Повторіть пароль",
   reset: "Змінити пароль",
@@ -1047,7 +1050,7 @@ const uk: Copy = {
     "Введіть від 3 до 32 латинських літер, цифр або знаків підкреслення. Деякі імена зарезервовано.",
   invalid: "Перевірте логін або пошту й пароль.",
   invalidCode: "Перевірте логін і код відновлення.",
-  weak: "Виберіть менш поширений пароль завдовжки від 15 до 128 символів.",
+  weak: `Виберіть менш поширений пароль завдовжки від ${minPassword} до ${maxPassword} символів.`,
   taken: "Цей логін уже зайнято.",
   expired: "Сесія змінилася. Оновіть сторінку.",
   conflict: "Профіль змінено в іншій вкладці. Оновіть сторінку.",

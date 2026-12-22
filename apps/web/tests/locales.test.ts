@@ -25,9 +25,9 @@ it("validates normalized passwords only when creating new credentials", () => {
   expect(validate("login", "person@example.org", "abc", "", "")).toBeNull();
   expect(validate("register", "person@example.org", "abc", "", "")).toBe("reserved");
   expect(validate("register", "Admin", "abc", "", "")).toBe("reserved");
-  expect(validate("register", "username", "e\u0301".repeat(14), "", "")).toBe("weak");
-  expect(validate("register", "username", "e\u0301".repeat(15), "é".repeat(15), "")).toBeNull();
-  expect(validate("recover", "username", "A".repeat(15), "B".repeat(15), "code")).toBe("mismatch");
+  expect(validate("register", "username", "e\u0301".repeat(7), "", "")).toBe("weak");
+  expect(validate("register", "username", "e\u0301".repeat(8), "é".repeat(8), "")).toBeNull();
+  expect(validate("recover", "username", "A".repeat(8), "B".repeat(8), "code")).toBe("mismatch");
 });
 
 it("uses the account date across midnight and falls back safely for unknown zones", async () => {

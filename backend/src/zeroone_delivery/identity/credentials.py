@@ -9,7 +9,7 @@ from typing import Literal
 
 USERNAME_PATTERN = r"^[A-Za-z0-9_]{3,32}$"
 RESERVED = ("admin", "root", "system", "support")
-MIN_PASSWORD = 15
+MIN_PASSWORD = 8
 MAX_PASSWORD = 128
 type Purpose = Literal["recovery", "signup", "backup", "email"]
 
