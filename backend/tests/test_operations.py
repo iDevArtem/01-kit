@@ -1,5 +1,8 @@
 import secrets
+import socket
 import time
+from contextlib import nullcontext
+from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
 import pytest
@@ -9,7 +12,7 @@ from pydantic import ValidationError
 from test_files import info, reserve, upload
 from test_teams import state
 
-from product import backup, operations
+from product import backup, operations, runtime
 from product.config import PRODUCT
 from product.runtime import server_settings, trusted_proxy
 from product.worker import Worker
@@ -55,6 +58,100 @@ def test_container_is_explicit_and_fail_closed(reference_profiles):
     for bad in ["*", "0.0.0.0/0", "8.8.8.8"]:
         with pytest.raises(ValueError):
             trusted_proxy(bad)
+
+
+def proxy_records(*addresses):
+    return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0)) for ip in addresses]
+
+
+def test_api_discovers_one_proxy_before_starting(monkeypatch, reference_profiles):
+    monkeypatch.setattr(runtime.os, "environ", environment())
+    monkeypatch.setattr(runtime.os, "umask", Mock())
+    monkeypatch.setattr("sys.argv", ["runtime", "api"])
+    lookup = Mock(return_value=proxy_records("10.2.3.4", "10.2.3.4"))
+    connect = Mock(side_effect=[ConnectionRefusedError(), nullcontext()])
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    monkeypatch.setattr(socket, "create_connection", connect)
+    startup, run = AsyncMock(), Mock()
+    monkeypatch.setattr(runtime, "startup", startup)
+    monkeypatch.setattr(runtime.uvicorn, "run", run)
+
+    runtime.main()
+    lookup.assert_called_once_with("coolify-proxy.", None, socket.AF_INET, socket.SOCK_STREAM)
+    assert [call.args[0] for call in connect.call_args_list] == [("10.2.3.4", 443), ("10.2.3.4", 80)]
+    assert run.call_args.kwargs["forwarded_allow_ips"] == "10.2.3.4/32"
+    assert run.call_args.kwargs["proxy_headers"] is True
+
+    lookup.side_effect = socket.gaierror("internal error")
+    with pytest.raises(SystemExit, match="Cannot resolve coolify-proxy") as error:
+        runtime.main()
+    assert "internal error" not in str(error.value)
+    startup.assert_awaited_once()
+    run.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "addresses",
+    [
+        (),
+        ("10.0.0.1", "10.0.0.2"),
+        ("10.0.0.1", "8.8.8.8"),
+        ("8.8.8.8",),
+        ("127.0.0.1",),
+        ("169.254.169.254",),
+        ("0.0.0.0",),
+        ("192.0.2.1",),
+    ],
+)
+def test_discovery_rejects_unsafe_results(monkeypatch, addresses):
+    monkeypatch.setattr(socket, "getaddrinfo", Mock(return_value=proxy_records(*addresses)))
+    connect = Mock()
+    monkeypatch.setattr(socket, "create_connection", connect)
+    with pytest.raises(runtime.ConfigurationError, match="coolify-proxy"):
+        trusted_proxy()
+    connect.assert_not_called()
+
+
+def test_proxy_override_never_falls_back_to_dns(monkeypatch):
+    lookup = Mock(return_value=proxy_records("172.18.0.3"))
+    connect = Mock(side_effect=TimeoutError())
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    monkeypatch.setattr(socket, "create_connection", connect)
+    assert trusted_proxy("192.168.3.0/28") == "192.168.3.0/28"
+    for invalid in ("", "*", "8.8.8.8", "invalid-value"):
+        with pytest.raises(runtime.ConfigurationError, match="KIT_PROXY_NETWORK") as error:
+            trusted_proxy(invalid)
+        assert "invalid-value" not in str(error.value)
+    lookup.assert_not_called()
+    connect.assert_not_called()
+    with pytest.raises(runtime.ConfigurationError, match="Cannot reach coolify-proxy"):
+        trusted_proxy()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "KIT_DATABASE",
+        "KIT_ORIGIN",
+        "KIT_MONGO_URI",
+        "KIT_SESSION_SECRET",
+        "KIT_FACTOR_KEYS",
+        "KIT_SMTP_PASSWORD",
+        "KIT_OBJECT_VOLUME_ID",
+    ],
+)
+def test_missing_runtime_setting_names_only(monkeypatch, reference_profiles, name):
+    env = environment()
+    if name == "KIT_OBJECT_VOLUME_ID":
+        env["KIT_PROFILE"] = "team"
+    env.pop(name, None)
+    monkeypatch.setattr(runtime.os, "environ", env)
+    monkeypatch.setattr(runtime.os, "umask", Mock())
+    monkeypatch.setattr("sys.argv", ["runtime", "worker"])
+    with pytest.raises(SystemExit) as error:
+        runtime.main()
+    assert name in str(error.value)
+    assert not any(value in str(error.value) for value in env.values())
 
 
 def test_server_requires_explicit_id_only_for_enabled_local_objects(reference_profiles):
