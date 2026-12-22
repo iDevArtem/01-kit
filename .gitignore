@@ -1,5 +1,6 @@
 .local/
 .kit-upgrade/
+prototypes/
 .env
 .env.*
 !.env.example
