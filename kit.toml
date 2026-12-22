@@ -1,0 +1,12 @@
+profile = "team"
+
+[auth]
+registration = "open"
+
+[storage]
+driver = "local"
+quota_bytes = 67108864
+direct = false
+
+[notifications]
+email = "local"

@@ -1,0 +1,12 @@
+{
+  "name": "@zeroone-delivery/design-tokens",
+  "private": true,
+  "version": "1.2.0",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./tailwind.css": "./src/tailwind.css"
+  }
+}

@@ -1,0 +1,107 @@
+/* Product-level overrides. Shared components only consume semantic tokens. */
+:root, .fusion-preview {
+  color-scheme: light;
+  --kit-type-display-size: clamp(2rem, 4.2vw, 3.75rem);
+  --kit-type-display-weight: 760;
+  --kit-type-display-line-height: 1.06;
+  --kit-type-display-tracking: -0.065em;
+  --kit-type-heading-1-size: 2rem;
+  --kit-type-heading-1-weight: 690;
+  --kit-type-heading-1-tracking: -0.045em;
+  --kit-type-heading-2-weight: 650;
+  --kit-type-heading-2-tracking: -0.035em;
+  --kit-type-heading-3-tracking: -0.025em;
+  --kit-type-body-size: 0.875rem;
+  --kit-type-body-weight: 470;
+  --kit-type-body-tracking: -0.018em;
+  --kit-type-label-size: 0.875rem;
+  --kit-type-label-weight: 560;
+  --kit-radius-control: 0.6875rem;
+  --kit-radius-panel: 1rem;
+  --kit-control-height: 2.75rem;
+  --kit-control-height-touch: 3rem;
+  --kit-color-background: #f9f7fa;
+  --kit-color-background-subtle: #f5f2f6;
+  --kit-color-surface: #ffffff;
+  --kit-color-surface-subtle: #fcfafd;
+  --kit-color-surface-muted: #f0ecf2;
+  --kit-color-surface-overlay: #ffffff;
+  --kit-color-surface-elevated: #ffffff;
+  --kit-color-overlay-scrim: rgb(24 9 35 / 44%);
+  --kit-color-foreground: #211827;
+  --kit-color-foreground-secondary: #494050;
+  --kit-color-foreground-muted: #696273;
+  --kit-color-foreground-disabled: #8d8494;
+  --kit-color-border: #e6dee8;
+  --kit-color-divider: #ede8ef;
+  --kit-color-border-strong: #94869d;
+  --kit-color-accent: #ba1460;
+  --kit-color-accent-hover: #a81154;
+  --kit-color-accent-active: #9e0c4b;
+  --kit-color-accent-subtle: #ffe2f0;
+  --kit-color-accent-foreground: #ffffff;
+  --kit-color-success: #196749;
+  --kit-color-success-subtle: #dcf6eb;
+  --kit-color-warning: #815107;
+  --kit-color-warning-subtle: #fff1d4;
+  --kit-color-info: #274da3;
+  --kit-color-info-subtle: #e9eeff;
+  --kit-color-danger: #b31f36;
+  --kit-color-danger-hover: #941128;
+  --kit-color-danger-subtle: #ffe9eb;
+  --kit-color-danger-foreground: #ffffff;
+  --kit-color-border-focus: var(--kit-color-accent);
+  --kit-color-border-danger: var(--kit-color-danger);
+  --kit-color-focus: var(--kit-color-accent);
+  --kit-color-accent-200: var(--kit-color-accent-subtle);
+}
+:root[data-theme="dark"], .fusion-preview[data-scheme="dark"] {
+  color-scheme: dark;
+  --kit-color-background: #100e15;
+  --kit-color-background-subtle: #16141c;
+  --kit-color-surface: #1d1a24;
+  --kit-color-surface-subtle: #221f29;
+  --kit-color-surface-muted: #2b2833;
+  --kit-color-surface-elevated: #262330;
+  --kit-color-surface-overlay: #302d38;
+  --kit-color-overlay-scrim: rgb(6 3 11 / 70%);
+  --kit-color-foreground: #fcf9ff;
+  --kit-color-foreground-secondary: #dbd5e5;
+  --kit-color-foreground-muted: #aea9bd;
+  --kit-color-foreground-disabled: #8e869c;
+  --kit-color-border: #37323f;
+  --kit-color-divider: #302b39;
+  --kit-color-border-strong: #81778e;
+  --kit-color-accent: #ff6aaf;
+  --kit-color-accent-hover: #ff86bc;
+  --kit-color-accent-active: #ff81bc;
+  --kit-color-accent-subtle: #362231;
+  --kit-color-accent-foreground: #250516;
+  --kit-color-success: #78dfb4;
+  --kit-color-success-subtle: #16392d;
+  --kit-color-warning: #ffd38b;
+  --kit-color-warning-subtle: #41321f;
+  --kit-color-info: #abc6ff;
+  --kit-color-info-subtle: #222e47;
+  --kit-color-danger: #ff919e;
+  --kit-color-danger-hover: #ffacb6;
+  --kit-color-danger-subtle: #49222c;
+  --kit-color-danger-foreground: #2d0912;
+}
+
+/* Default product palette. The optional preview owns its own theme. */
+:root[data-product]:not([data-product="01-kit"]) {
+  --kit-color-accent: #354fa4;
+  --kit-color-accent-hover: #2c428b;
+  --kit-color-accent-active: #253775;
+  --kit-color-accent-subtle: #e7edff;
+  --kit-radius-panel: .875rem;
+  --kit-radius-control: .5rem;
+}
+:root[data-product]:not([data-product="01-kit"])[data-theme="dark"] {
+  --kit-color-accent: #a7bcff;
+  --kit-color-accent-hover: #c2cfff;
+  --kit-color-accent-active: #b8caff;
+  --kit-color-accent-subtle: #252f50;
+  --kit-color-accent-foreground: #0f172c;
+}

@@ -1,0 +1,16 @@
+{
+  "name": "01-kit",
+  "private": true,
+  "packageManager": "pnpm@11.22.0",
+  "scripts": {
+    "api:generate": "openapi-typescript contracts/openapi.json -o apps/web/lib/schema.d.ts",
+    "api:check": "openapi-typescript contracts/openapi.json -o apps/web/lib/schema.d.ts --check",
+    "typecheck": "pnpm --filter @zeroone-delivery/web typecheck",
+    "test": "pnpm --filter @zeroone-delivery/web test",
+    "build": "pnpm --filter @zeroone-delivery/web build"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

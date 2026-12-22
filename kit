@@ -1,0 +1,566 @@
+#!/usr/bin/env python3
+"""Offline template publisher and conservative source updater. Python >= 3.11."""
+
+import argparse
+import fcntl
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import tempfile
+import tomllib
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+LOCK = "kit.lock.json"
+JOURNAL = ROOT / ".kit-upgrade"
+RELEASES = ROOT / ".local/releases"
+CATALOG = "apps/web/app/dev/ui/"
+PROFILES = "backend/src/zeroone_delivery/core/profiles.toml"
+MIGRATION = re.compile(r"backend/migrations/v[0-9]+_.*[.]py")
+SHARED = (
+    "backend/src/zeroone_delivery/",
+    "backend/migrations/",
+    "packages/ui/src/",
+    "packages/design-tokens/src/",
+    "packages/api-client/src/",
+)
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def version(text):
+    require(
+        re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", text),
+        "Expected X.Y.Z",
+    )
+    return tuple(int(n) for n in text.split("."))
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encoded(value):
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode()
+
+
+def valid(name):
+    parts = name.split("/")
+    return bool(re.fullmatch("[a-zA-Z0-9._@/-]+", name)) and not any(
+        p
+        in {
+            "",
+            ".",
+            "..",
+            ".git",
+            ".local",
+            ".kit-upgrade",
+            ".venv",
+            ".next",
+            "node_modules",
+            "__pycache__",
+            LOCK,
+        }
+        or p.startswith(".env")
+        or p.endswith((".key", ".pem", ".pyc"))
+        for p in parts
+    )
+
+
+def checked(root, name):
+    require(valid(name), "Invalid file name")
+    path = root / name
+    require(path.resolve() == path and not path.is_symlink(), f"Unsafe link {name}")
+    return path
+
+
+def configuration(payload, profile=None):
+    source = tomllib.loads(payload[PROFILES].decode())
+    profile = profile or source["default"]
+    require(profile in source["presets"], "Unknown product profile")
+    config = "profile = " + json.dumps(profile) + "\n\n" + source["settings"]
+    require(tomllib.loads(config)["profile"] == profile, "Invalid profile")
+    return profile, source["presets"][profile], config.encode()
+
+
+def template():
+    release = tomllib.loads((ROOT / "template.toml").read_text())
+    version(release["version"])
+    payload = {name: checked(ROOT, name).read_bytes() for name in release["files"]}
+    require(len(payload) == len(release["files"]), "Duplicate template path")
+    require(not (ROOT / LOCK).exists(), "Only publish from the starter repository")
+    payload["kit.toml"] = configuration(payload)[2]
+    meta = manifest(release["version"], release["notes"], payload)
+    require(set(meta["packages"].values()) == {meta["version"]}, "Package versions must match template")
+    locked = tomllib.loads(payload["backend/uv.lock"].decode())["package"]
+    require(
+        [p["version"] for p in locked if p["name"] == "zeroone-delivery"] == [meta["version"]],
+        "Update backend/uv.lock",
+    )
+    return meta, payload
+
+
+def manifest(tag, notes, payload):
+    return {
+        "format": 1,
+        "version": tag,
+        "notes": notes,
+        "api": json.loads(payload["contracts/openapi.json"])["info"]["version"],
+        "packages": {
+            "zeroone-delivery": tomllib.loads(payload["backend/pyproject.toml"].decode())["project"][
+                "version"
+            ],
+            **{
+                json.loads(data)["name"]: json.loads(data)["version"]
+                for name, data in payload.items()
+                if re.fullmatch("packages/[^/]+/package.json", name)
+            },
+        },
+        "files": {k: digest(v) for k, v in payload.items()},
+    }
+
+
+def publish():
+    meta, payload = template()
+    RELEASES.mkdir(parents=True, exist_ok=True)
+    dest = RELEASES / f"kit-{meta['version']}.zip"
+    with tempfile.NamedTemporaryFile(dir=RELEASES) as f:
+        with zipfile.ZipFile(f, "w") as archive:
+            for name, data in sorted({**payload, "manifest.json": encoded(meta)}.items()):
+                entry = zipfile.ZipInfo(name)
+                entry.create_system = 3
+                entry.external_attr = (0o100755 if name == "kit" else 0o100644) << 16
+                archive.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED)
+        f.flush()
+        checksum = digest(Path(f.name).read_bytes())
+        if dest.exists():
+            require(
+                digest(dest.read_bytes()) == checksum,
+                "Release already exists with different contents",
+            )
+        else:
+            os.link(f.name, dest)
+    print(dest, checksum)
+
+
+def read_archive(path, expected):
+    require(path.stat().st_size <= 64 * 1024**2, "Archive too large")
+    content = path.read_bytes()
+    checksum = digest(content)
+    if expected:
+        require(checksum == expected, "Release SHA-256 mismatch")
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        names = archive.namelist()
+        require(
+            len(names) == len(set(names)) and all(map(valid, names)),
+            "Unsafe or duplicate archive entry",
+        )
+        require(
+            sum(i.file_size for i in archive.infolist()) <= 128 * 1024**2,
+            "Archive contents too large",
+        )
+        meta = json.loads(archive.read("manifest.json"))
+        payload = {n: archive.read(n) for n in names if n != "manifest.json"}
+        version(meta["version"])
+        require(
+            meta == manifest(meta["version"], meta["notes"], payload),
+            "Release manifest mismatch",
+        )
+    return meta, payload
+
+
+def port_base(slug):
+    return 10000 + int(digest(slug.encode())[:6], 16) % 9000 * 3
+
+
+def web_file(name):
+    return name.startswith(("apps/web/", "packages/")) or name in (
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "package.json",
+    )
+
+
+def create(args):
+    require(bool(args.archive) == bool(args.sha256), "Use --archive and --sha256 together")
+    slug = args.slug
+    require(
+        re.fullmatch("[a-z][a-z0-9-]{1,46}[a-z0-9]", slug) and slug != "01-kit",
+        "Use a lowercase slug (3–48 characters)",
+    )
+    dest = Path(args.output).absolute() if args.output else Path.cwd() / slug
+    require(not dest.exists() and not dest.is_symlink(), "Destination already exists")
+    require(dest.parent.is_dir(), "Missing parent directory")
+    meta, payload = read_archive(args.archive, args.sha256) if args.archive else template()
+    args.profile, flags, payload["kit.toml"] = configuration(payload, args.profile)
+    require(args.api_only or flags.get("identity", True), "Core requires --api-only")
+    require(not args.api_only or not args.with_ui_catalog, "UI catalog requires Web")
+    require(not args.external_web or args.api_only, "External Web is for API-only products")
+    require(
+        not args.api_only or not (flags.get("google") or flags.get("telegram")) or args.external_web,
+        "OIDC requires --external-web and a client handling /auth/return",
+    )
+    # The source kit keeps its own showcase. Older archives have no separate product artwork.
+    artwork = "apps/web/components/product-scenes.tsx"
+    if artwork in payload:
+        payload["apps/web/components/scenes.tsx"] = payload.pop(artwork)
+        for path in list(payload):
+            if re.fullmatch(r"apps/web/app/(couriers|garage)-[1-3]\.webp", path):
+                del payload[path]
+        payload.pop("apps/web/app/icon.svg", None)
+    if not args.with_ui_catalog:
+        payload = {k: v for k, v in payload.items() if not k.startswith(CATALOG)}
+    port = port_base(slug)
+    name = args.name or slug
+    require(name.isprintable() and name.strip() and len(name) <= 70, "Invalid product name")
+    product = {
+        "name": name,
+        "slug": slug,
+        "locale": args.locale,
+        "webPort": port,
+        "web": not args.api_only,
+        "externalWeb": args.external_web,
+        "uiCatalog": args.with_ui_catalog,
+        "apiPort": port + 1,
+        "mongoPort": port + 2,
+    }
+    payload["product.json"] = encoded(product)
+    payload["package.json"] = encoded({**json.loads(payload["package.json"]), "name": slug})
+    contract = json.loads(payload["contracts/openapi.json"])
+    contract["info"]["title"] = name
+    payload["contracts/openapi.json"] = encoded(contract)
+    meta["product"] = {
+        "slug": slug,
+        "profile": args.profile,
+        "web": not args.api_only,
+        "uiCatalog": args.with_ui_catalog,
+    }
+    readme = payload["README.md"].decode()
+    if not args.with_ui_catalog:
+        readme = "".join(line for line in readme.splitlines(True) if "/dev/ui)" not in line)
+        payload["CODEMAP.md"] = re.sub(
+            rb", \[[^\]]+\]\(apps/web/app/dev/ui/page\.tsx\)", b"", payload["CODEMAP.md"]
+        )
+    ports = {"3260": port, "3261": port + 1, "27601": port + 2}
+    readme = re.sub(r"\b(?:3260|3261|27601)\b", lambda m: str(ports[m[0]]), readme)
+    intro = f"Продукт `{slug}` создан из 01.delivery {meta['version']} с профилем `{args.profile}`. Настройки находятся в `product.json` и `kit.toml`."
+    if args.api_only:
+        intro += " В этой поставке только сервер. Используйте `/openapi.json` на порту API. Разделы про Web относятся к полной поставке."
+        payload = {path: data for path, data in payload.items() if not web_file(path)}
+        for filename in ("AGENTS.md", "CODEMAP.md"):
+            payload[filename] = b"".join(
+                line
+                for line in payload[filename].splitlines(True)
+                if b"(apps/web/" not in line and b"(packages/" not in line
+            )
+        readme = re.sub(r"<!-- web -->.*?<!-- /web -->\n\n", "", readme, flags=re.DOTALL)
+        readme = re.sub(r"(?m)^\| `make (?:test-ui|build-web)` .*\n", "", readme)
+        web_url = re.escape(f"http://127.0.0.1:{port}/")
+        readme = re.sub(rf"\[([^\]]+)\]\((?:apps/web/|packages/|{web_url})[^)]*\)", r"\1", readme)
+    payload["README.md"] = (
+        f"# {slug}\n\n" + intro + "\n\n" + readme[readme.index("## Локальный запуск") :]
+    ).encode()
+    with tempfile.TemporaryDirectory(dir=dest.parent) as stage:
+        root = Path(stage).resolve() / "product"
+        root.mkdir()
+        for rel, data in payload.items():
+            path = checked(root, rel)
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_bytes(data)
+        (root / "kit").chmod(0o755)
+        (root / LOCK).write_bytes(encoded(meta))
+        require(not dest.exists() and not dest.is_symlink(), "Destination in use")
+        root.rename(dest)
+    print(f"{dest} · {args.profile} · http://127.0.0.1:{port + 1 if args.api_only else port}")
+    print("make setup && make dev")
+
+
+def plan(root, old, new, payload):
+    writes = {}
+    conflicts = []
+    manual = []
+    previous = old["files"]
+    for name in sorted(set(previous) | set(new["files"])):
+        if name.startswith(CATALOG) and not old["product"].get("uiCatalog", True):
+            continue
+        if not old["product"]["web"] and web_file(name):
+            continue
+        before = previous.get(name)
+        after = new["files"].get(name)
+        immutable = before and MIGRATION.fullmatch(name)
+        if before == after and not immutable:
+            continue
+        if not name.startswith(SHARED):
+            manual.append(name)
+            continue
+        path = checked(root, name)
+        if any((root / p).exists() and not (root / p).is_dir() for p in Path(name).parents):
+            conflicts.append(name)
+            continue
+        existing = digest(path.read_bytes()) if path.is_file() else None
+        if not after or (immutable and (before != after or existing != before)):
+            conflicts.append(name)
+        elif existing == after:
+            continue
+        elif existing != before or (path.exists() and not path.is_file()):
+            conflicts.append(name)
+        else:
+            writes[name] = payload[name]
+    return writes, conflicts, manual
+
+
+def target(name):
+    if name == LOCK:
+        path = ROOT / LOCK
+        require(path.is_file() and not path.is_symlink(), "Invalid product lock")
+        return path
+    require(name.startswith(SHARED), "Unexpected update path")
+    return checked(ROOT, name)
+
+
+def fingerprint(path):
+    if path.is_file():
+        return digest(path.read_bytes())
+    require(not path.exists(), f"Unexpected directory {path}")
+    return None
+
+
+def retire():
+    # Detach atomically so an interruption during cleanup never leaves a partial journal.
+    with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+        JOURNAL.rename(Path(temp) / "finished")
+
+
+def rollback(state):
+    # Check every path before restoring any. A second interruption is resumable.
+    changes = []
+    parents = set()
+    for name, (before, after) in state["changes"].items():
+        path = target(name)
+        parents.update(Path(name).parents)
+        current = fingerprint(path)
+        if current == before:
+            continue
+        require(current == after, f"Local edit blocks rollback: {name}")
+        original = JOURNAL / "before" / name
+        if before:
+            require(
+                not original.is_symlink() and fingerprint(original) == before, "Damaged rollback data"
+            )
+        changes.append((path, original if before else None))
+    for path, original in changes:
+        if original is None:
+            path.unlink()
+        else:
+            original.replace(path)
+    for name in state["directories"]:
+        require(Path(name) in parents, "Invalid rollback directory")
+        path = checked(ROOT, name)
+        try:
+            path.rmdir()
+        except OSError:
+            pass  # Already absent or now contains product files.
+    retire()
+    print("Rolled back shared sources and lock. Product files are unchanged.")
+
+
+def apply_update(old, new, writes, manual):
+    final = encoded(new)
+    pending = {"version": new["version"], "review": manual}
+    writes[LOCK] = encoded({**old, "pending": pending}) if manual else final
+    changes = {}
+    directories = set()
+    with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+        stage = Path(temp) / "transaction"
+        for name, data in writes.items():
+            path = target(name)
+            before = fingerprint(path)
+            if name == LOCK:
+                require(json.loads(path.read_bytes()) == old, "Product lock changed")
+            else:
+                require(before == old["files"].get(name), f"Local change: {name}")
+            changes[name] = [before, digest(data)]
+            parent = path.parent
+            while not parent.exists():
+                directories.add(parent.relative_to(ROOT).as_posix())
+                parent = parent.parent
+            out = stage / "after" / name
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(data)
+            if before:
+                saved = stage / "before" / name
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, saved)
+                require(fingerprint(saved) == before, f"Local change: {name}")
+                shutil.copymode(path, out)
+        state = {
+            "changes": changes,
+            "directories": sorted(directories, key=len, reverse=True),
+            "final": digest(final),
+        }
+        (stage / "target.json").write_bytes(final)
+        (stage / "state.json").write_bytes(encoded(state))
+        stage.rename(JOURNAL)
+    try:
+        for name in writes:  # Commit the lock last.
+            path = target(name)
+            require(fingerprint(path) == changes[name][0], f"Local change: {name}")
+            path.parent.mkdir(exist_ok=True, parents=True)
+            (JOURNAL / "after" / name).replace(path)
+    except BaseException:
+        rollback(state)
+        raise
+    if manual:
+        print(
+            f"Pending review. After checking product files run ./kit upgrade --finish --to {new['version']}"
+        )
+    else:
+        retire()
+        print("Shared sources updated.")
+
+
+def resume(args, old):
+    require(JOURNAL.is_dir() and not JOURNAL.is_symlink(), "Missing or invalid upgrade journal")
+    state = json.loads((JOURNAL / "state.json").read_bytes())
+    current = fingerprint(target(LOCK))
+    if current == state["final"]:
+        require(
+            args.finish and args.to == old["version"],
+            "Already committed. Run upgrade --finish --to " + old["version"],
+        )
+        retire()
+        return
+    if args.rollback:
+        rollback(state)
+        return
+    require("pending" in old, "Interrupted update. Run ./kit upgrade --rollback")
+    pending = old["pending"]
+    print("Pending", old["version"], "→", pending["version"])
+    for name in pending["review"]:
+        print("review", name)
+    if args.command == "outdated" or args.plan:
+        return
+    require(
+        args.finish and args.to == pending["version"], "Complete the pending review or use --rollback"
+    )
+    for name, (_, after) in state["changes"].items():
+        require(fingerprint(target(name)) == after, f"Changed during upgrade: {name}")
+    final = JOURNAL / "target.json"
+    require(not final.is_symlink() and fingerprint(final) == state["final"], "Damaged target lock")
+    # Historical migrations are never written by this update, so the journal
+    # alone cannot detect edits made while product files were under review.
+    for name, expected in json.loads(final.read_bytes())["files"].items():
+        if MIGRATION.fullmatch(name):
+            require(fingerprint(target(name)) == expected, f"Changed during upgrade: {name}")
+    final.replace(ROOT / LOCK)
+    retire()
+    print("Review confirmed. Updated to", args.to)
+
+
+def update(args):
+    lock = ROOT / LOCK
+    require(lock.is_file() and not lock.is_symlink(), "Run inside a generated product")
+    old = json.loads(lock.read_bytes())
+    if args.rollback or args.finish:
+        require(
+            args.command == "upgrade" and not (args.archive or args.sha256),
+            "Unexpected release arguments",
+        )
+        require(not (args.rollback and args.to), "Rollback uses the active journal")
+    if JOURNAL.exists() or JOURNAL.is_symlink() or "pending" in old:
+        return resume(args, old)
+    require(not (args.rollback or args.finish), "No pending upgrade")
+    if args.to:
+        version(args.to)
+    if args.archive:
+        archive = args.archive
+    elif args.to:
+        archive = RELEASES / f"kit-{args.to}.zip"
+    else:
+        archives = list(RELEASES.glob("kit-*.zip"))
+        require(archives, "Copy a trusted release to .local/releases or use --archive")
+        archive = max(archives, key=lambda p: version(p.stem[4:]))
+    new, payload = read_archive(archive, args.sha256)
+    print(old["version"], "→", new["version"])
+    if args.to:
+        require(args.to == new["version"], "Requested version differs from archive")
+    if new["version"] == old["version"]:
+        require(new["files"] == old["files"], "Same version with different contents")
+        return
+    require(version(new["version"]) > version(old["version"]), "Downgrade refused")
+    writes, conflicts, manual = plan(ROOT, old, new, payload)
+    manual = sorted(set(manual) | set(old.get("review", [])))
+    print(new["notes"])
+    print("Target packages", new["packages"], "API", new["api"])
+    for label, names in [
+        ("shared", writes),
+        ("review", manual),
+        ("conflict", conflicts),
+    ]:
+        for name in names:
+            print(label, name)
+    print(
+        "Check configuration and lockfiles. Back up before migrations. Run make setup, make check, make test, make build."
+    )
+    require(not conflicts, "Resolve conflicts before applying. No files changed.")
+    if args.command == "outdated" or args.plan:
+        return
+    require(args.to, "Specify --to X.Y.Z to apply")
+    require(args.sha256, "Pin the trusted archive with --sha256 before applying")
+    new["product"] = old["product"]
+    apply_update(old, new, writes, manual)
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    sub = cli.add_subparsers(dest="command", required=True)
+    sub.add_parser("release")
+    for cmd in ("new", "outdated", "upgrade"):
+        parser = sub.add_parser(cmd)
+        parser.add_argument("--archive", type=Path)
+        parser.add_argument("--sha256")
+        if cmd == "new":
+            parser.add_argument("slug")
+            parser.add_argument("--api-only", action="store_true")
+            parser.add_argument("--name")
+            parser.add_argument("--locale", choices=["en", "ru", "uk"], default="en")
+            parser.add_argument("--profile")
+            parser.add_argument("--external-web", action="store_true")
+            parser.add_argument("--with-ui-catalog", action="store_true")
+            parser.add_argument("--output")
+        else:
+            parser.add_argument("--to")
+            mode = parser.add_mutually_exclusive_group()
+            mode.add_argument("--plan", action="store_true")
+            mode.add_argument("--rollback", action="store_true")
+            mode.add_argument("--finish", action="store_true")
+    args = cli.parse_args()
+    if args.command == "release":
+        publish()
+    elif args.command == "new":
+        create(args)
+    else:
+        # The directory inode stays stable when the lock file is replaced.
+        fd = os.open(ROOT, os.O_RDONLY)
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise ValueError("Product upgrade busy") from None
+            update(args)
+        finally:
+            os.close(fd)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, KeyError, TypeError, OSError, zipfile.BadZipFile) as error:
+        raise SystemExit(str(error)) from None

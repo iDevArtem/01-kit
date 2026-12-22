@@ -1,0 +1,16 @@
+/* A second product can change only the accent and geometry. */
+.fusion[data-style="Orbit"] {
+  --kit-radius-panel: 0.625rem;
+  --kit-radius-control: 0.375rem;
+  --kit-color-accent: #314ee4;
+  --kit-color-accent-hover: #263dc1;
+  --kit-color-accent-active: #2539ad;
+  --kit-color-accent-subtle: #e9efff;
+}
+.fusion[data-style="Orbit"][data-scheme="dark"] {
+  --kit-color-accent: #9dacff;
+  --kit-color-accent-hover: #bcc6ff;
+  --kit-color-accent-active: #a9bcff;
+  --kit-color-accent-subtle: #242b49;
+  --kit-color-accent-foreground: #080e30;
+}

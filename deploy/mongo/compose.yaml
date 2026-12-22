@@ -1,0 +1,33 @@
+services:
+  mongo:
+    build: .
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      KIT_DATABASE: ${KIT_DATABASE:?Set KIT_DATABASE}
+      KIT_MONGO_HOST: ${KIT_MONGO_HOST:?Set a unique private DNS name}
+    networks:
+      private:
+        aliases:
+          - ${KIT_MONGO_HOST:?Set KIT_MONGO_HOST}
+    volumes:
+      - data:/data/db
+      - api:/clients/api
+      - worker:/clients/worker
+    healthcheck:
+      test: ["CMD", "/opt/kit/start.sh", "health"]
+      interval: 15s
+      timeout: 10s
+      start_period: 90s
+      retries: 4
+networks:
+  private:
+    external: true
+    name: ${KIT_MONGO_NETWORK:-coolify}
+volumes:
+  data:
+    name: ${KIT_MONGO_HOST:?Set KIT_MONGO_HOST}-data
+  api:
+    name: ${KIT_MONGO_HOST:?Set KIT_MONGO_HOST}-api
+  worker:
+    name: ${KIT_MONGO_HOST:?Set KIT_MONGO_HOST}-worker

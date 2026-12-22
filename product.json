@@ -1,0 +1,8 @@
+{
+  "name": "01.delivery",
+  "slug": "01-kit",
+  "locale": "en",
+  "webPort": 3260,
+  "apiPort": 3261,
+  "mongoPort": 27601
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@zeroone-delivery/ui",
+  "private": true,
+  "version": "1.2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "lucide-react": ">=1",
+    "react": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "lucide-react": "1.33.0",
+    "react": "19.3.1"
+  }
+}

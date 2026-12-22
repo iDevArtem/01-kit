@@ -1,0 +1,30 @@
+{
+  "name": "@zeroone-delivery/web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@zeroone-delivery/api-client": "workspace:*",
+    "@zeroone-delivery/ui": "workspace:*",
+    "@zeroone-delivery/design-tokens": "workspace:*",
+    "@fontsource-variable/inter": "5.3.2",
+    "lucide-react": "1.33.0",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "26.2.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "postcss": "8.5.26",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  }
+}

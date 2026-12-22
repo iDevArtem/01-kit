@@ -1,0 +1,42 @@
+default = "team"
+settings = """
+[auth]
+registration = "open"
+
+[storage]
+driver = "local"
+quota_bytes = 67108864
+direct = false
+
+[notifications]
+email = "local"
+"""
+
+[presets.core]
+identity = false
+accountEmail = false
+collaboration = false
+storage = false
+notifications = false
+worker = false
+apiKeys = false
+
+[presets.minimal]
+collaboration = false
+storage = false
+notifications = false
+worker = false
+apiKeys = false
+
+[presets.standard]
+collaboration = false
+apiKeys = false
+
+[presets.team]
+
+[presets.extended]
+google = true
+telegram = true
+miniApp = true
+bots = true
+telegramDelivery = true

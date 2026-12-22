@@ -1,0 +1,200 @@
+:root {
+  color-scheme: light;
+
+  /* Primitive neutral palette: cool, quiet, and slightly softened. */
+  --kit-color-neutral-0: #ffffff;
+  --kit-color-neutral-25: #fcfcfd;
+  --kit-color-neutral-50: #f7f9fa;
+  --kit-color-neutral-100: #f0f3f5;
+  --kit-color-neutral-150: #e8ecef;
+  --kit-color-neutral-200: #dde3e7;
+  --kit-color-neutral-300: #c7d0d6;
+  --kit-color-neutral-400: #a4b0b8;
+  --kit-color-neutral-500: #7c8992;
+  --kit-color-neutral-600: #5d6a73;
+  --kit-color-neutral-700: #45515a;
+  --kit-color-neutral-800: #2d373e;
+  --kit-color-neutral-900: #1b242a;
+  --kit-color-neutral-950: #10171c;
+
+  /* Primitive accent palette: soft cloud blue with a restrained periwinkle cast. */
+  --kit-color-accent-50: #f7f8fe;
+  --kit-color-accent-100: #e9edfb;
+  --kit-color-accent-200: #d6def6;
+  --kit-color-accent-300: #b8c5ec;
+  --kit-color-accent-400: #96a9dc;
+  --kit-color-accent-500: #748cc6;
+  --kit-color-accent-600: #5a74b2;
+  --kit-color-accent-700: #4f65a0;
+  --kit-color-accent-800: #465889;
+  --kit-color-accent-900: #3c4c75;
+  --kit-color-accent-950: #283047;
+
+  /* Primitive status colors: intentionally small, functional palettes. */
+  --kit-color-green-50: #eaf5ef;
+  --kit-color-green-700: #39765b;
+  --kit-color-info-50: #edf5fb;
+  --kit-color-info-700: #416c92;
+  --kit-color-amber-50: #fff5d9;
+  --kit-color-amber-800: #8a651e;
+  --kit-color-red-50: #fff0f2;
+  --kit-color-red-700: #b24b58;
+  --kit-color-red-800: #973c48;
+
+  /* Semantic background and surface model. */
+  --kit-color-background: var(--kit-color-neutral-50);
+  --kit-color-background-subtle: var(--kit-color-neutral-25);
+  --kit-color-surface: var(--kit-color-neutral-0);
+  --kit-color-surface-subtle: var(--kit-color-neutral-25);
+  --kit-color-surface-muted: var(--kit-color-neutral-100);
+  --kit-color-surface-elevated: var(--kit-color-neutral-0);
+  --kit-color-surface-overlay: var(--kit-color-neutral-0);
+  --kit-color-overlay-scrim: rgb(16 23 28 / 44%);
+
+  /* Semantic foreground roles. */
+  --kit-color-foreground: var(--kit-color-neutral-950);
+  --kit-color-foreground-secondary: var(--kit-color-neutral-700);
+  --kit-color-foreground-muted: var(--kit-color-neutral-600);
+  --kit-color-foreground-disabled: var(--kit-color-neutral-500);
+
+  /* Semantic borders and dividers. */
+  --kit-color-border: var(--kit-color-neutral-200);
+  --kit-color-border-strong: var(--kit-color-neutral-300);
+  --kit-color-border-focus: var(--kit-color-accent-500);
+  --kit-color-border-danger: var(--kit-color-red-700);
+  --kit-color-divider: var(--kit-color-neutral-150);
+
+  /* Semantic accent and status roles. */
+  --kit-color-accent: var(--kit-color-accent-600);
+  --kit-color-accent-hover: var(--kit-color-accent-700);
+  --kit-color-accent-active: var(--kit-color-accent-800);
+  --kit-color-accent-subtle: var(--kit-color-accent-100);
+  --kit-color-accent-foreground: var(--kit-color-neutral-0);
+  --kit-color-focus: var(--kit-color-accent-500);
+  --kit-color-success: var(--kit-color-green-700);
+  --kit-color-success-subtle: var(--kit-color-green-50);
+  --kit-color-info: var(--kit-color-info-700);
+  --kit-color-info-subtle: var(--kit-color-info-50);
+  --kit-color-warning: var(--kit-color-amber-800);
+  --kit-color-warning-subtle: var(--kit-color-amber-50);
+  --kit-color-danger: var(--kit-color-red-700);
+  --kit-color-danger-hover: var(--kit-color-red-800);
+  --kit-color-danger-subtle: var(--kit-color-red-50);
+  --kit-color-danger-foreground: var(--kit-color-neutral-0);
+
+  /* Font families are supplied centrally by the consuming app. */
+  --kit-font-interface: var(--font-interface, ui-sans-serif, system-ui, sans-serif);
+  --kit-font-editorial: var(--font-editorial, ui-serif, Georgia, serif);
+
+  /* Semantic Product UI typography. */
+  --kit-type-display-size: clamp(1.875rem, 1.8rem + 0.3vw, 2rem);
+  --kit-type-display-line-height: 1.25;
+  --kit-type-display-weight: 600;
+  --kit-type-display-tracking: -0.025em;
+  --kit-type-heading-1-size: 1.75rem;
+  --kit-type-heading-1-line-height: 2.25rem;
+  --kit-type-heading-1-weight: 600;
+  --kit-type-heading-1-tracking: -0.02em;
+  --kit-type-heading-2-size: 1.375rem;
+  --kit-type-heading-2-line-height: 1.75rem;
+  --kit-type-heading-2-weight: 600;
+  --kit-type-heading-2-tracking: -0.015em;
+  --kit-type-heading-3-size: 1.125rem;
+  --kit-type-heading-3-line-height: 1.5rem;
+  --kit-type-heading-3-weight: 600;
+  --kit-type-heading-3-tracking: -0.01em;
+  --kit-type-input-size: 1rem;
+  --kit-type-body-tracking: normal;
+  --kit-type-body-size: 0.9375rem;
+  --kit-type-body-line-height: 1.5rem;
+  --kit-type-body-weight: 400;
+  --kit-type-body-small-size: 0.875rem;
+  --kit-type-body-small-line-height: 1.25rem;
+  --kit-type-body-small-weight: 400;
+  --kit-type-label-size: 0.8125rem;
+  --kit-type-label-line-height: 1.125rem;
+  --kit-type-label-weight: 600;
+  --kit-type-caption-size: 0.75rem;
+  --kit-type-caption-line-height: 1rem;
+  --kit-type-caption-weight: 500;
+  --kit-type-caption-tracking: 0.01em;
+  --kit-type-caps-tracking: 0.08em;
+  --kit-type-editorial-title-size: clamp(2rem, 1.9rem + 0.4vw, 2.25rem);
+  --kit-type-editorial-title-line-height: 1.22;
+  --kit-type-editorial-title-weight: 600;
+  --kit-type-editorial-title-tracking: -0.025em;
+  --kit-type-editorial-heading-size: 1.5rem;
+  --kit-type-editorial-heading-line-height: 2rem;
+  --kit-type-editorial-heading-weight: 600;
+  --kit-type-editorial-heading-tracking: -0.015em;
+
+  /* Spacing: a compact 4px foundation with a deliberately finite scale. */
+  --kit-space-0: 0;
+  --kit-space-1: 0.25rem;
+  --kit-space-2: 0.5rem;
+  --kit-space-3: 0.75rem;
+  --kit-space-4: 1rem;
+  --kit-space-5: 1.25rem;
+  --kit-space-6: 1.5rem;
+  --kit-space-8: 2rem;
+  --kit-space-10: 2.5rem;
+  --kit-space-12: 3rem;
+  --kit-space-16: 4rem;
+  --kit-space-20: 5rem;
+  --kit-space-24: 6rem;
+
+  /* Soft geometry: role-based radii, not universal pills. */
+  --kit-radius-xs: 0.25rem;
+  --kit-radius-sm: 0.5rem;
+  --kit-radius-md: 0.75rem;
+  --kit-radius-panel: var(--kit-radius-lg);
+  --kit-radius-control: 0.875rem;
+  --kit-radius-lg: 1rem;
+  --kit-radius-xl: 1.25rem;
+  --kit-radius-2xl: 1.75rem;
+  --kit-radius-full: 9999px;
+
+  /* Borders and focus. */
+  --kit-border-width: 1px;
+  --kit-focus-ring-width: 2px;
+  --kit-focus-ring-offset: 2px;
+
+  /* Restrained elevation for floating or overlay UI, not page grouping. */
+  --kit-shadow-sm: 0 1px 2px rgb(16 23 28 / 5%);
+  --kit-shadow-md: 0 8px 24px rgb(16 23 28 / 8%);
+  --kit-shadow-lg: 0 16px 40px rgb(16 23 28 / 10%);
+  --kit-shadow-overlay: 0 24px 64px rgb(16 23 28 / 14%);
+
+  /* Functional motion only. */
+  --kit-duration-fast: 120ms;
+  --kit-duration-normal: 180ms;
+  --kit-duration-slow: 280ms;
+  --kit-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --kit-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --kit-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Layout and control foundations. */
+  --kit-layout-gutter: 1.25rem;
+  --kit-layout-reading-width: 45rem;
+  --kit-layout-content-width: 70rem;
+  --kit-layout-wide-width: 80rem;
+  --kit-control-height-sm: 2.25rem;
+  --kit-control-height: 2.5rem;
+  --kit-control-height-touch: 2.75rem;
+  --kit-icon-size-sm: 1rem;
+  --kit-icon-size-md: 1.25rem;
+  --kit-icon-size-lg: 1.5rem;
+  --kit-icon-stroke-width: 1.75;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --kit-layout-gutter: 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --kit-layout-gutter: 2.5rem;
+  }
+}

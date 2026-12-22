@@ -1,0 +1,9 @@
+{
+  "name": "@zeroone-delivery/api-client",
+  "private": true,
+  "version": "1.2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

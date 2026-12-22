@@ -1,0 +1,16 @@
+.local/
+.kit-upgrade/
+.env
+.env.*
+!.env.example
+node_modules/
+.pnpm-store/
+.next/
+apps/web/next-env.d.ts
+*.tsbuildinfo
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+.DS_Store

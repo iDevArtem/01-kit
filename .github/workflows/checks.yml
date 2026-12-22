@@ -1,0 +1,67 @@
+name: Product checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        if: hashFiles('apps/web/package.json') != ''
+        with:
+          node-version: '24'
+      - name: Install pinned tools
+        run: |
+          python -m pip install uv==0.11.28
+          if test -f apps/web/package.json; then
+            npm install -g --no-audit --no-fund "$(node -p 'require("./package.json").packageManager')"
+          fi
+          tools="$RUNNER_TEMP/mongo-tools"
+          mkdir "$tools"
+          image=$(docker create mongo:7.0)
+          docker cp "$image:/usr/bin/mongod" "$tools/"
+          "$tools/mongod" --version
+          echo "$tools" >> "$GITHUB_PATH"
+      - run: make install
+      - run: make check
+      - run: make test
+      - run: make build
+      - name: Check isolated product creation and upgrades
+        if: hashFiles('template.toml') != ''
+        run: |
+          make test-kit
+          ./kit new smoke-test --profile minimal --output "$RUNNER_TEMP/smoke-test"
+          cd "$RUNNER_TEMP/smoke-test"
+          make setup
+          make check
+          make build
+          make seed
+          make backup
+          make restore-check
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [api, worker, web]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: matrix.target != 'web' || hashFiles('apps/web/package.json') != ''
+        run: make build-${{ matrix.target }}

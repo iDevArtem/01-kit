@@ -1,0 +1,64 @@
+.cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(160px, 15vw, 214px);
+  padding: 32px 3%;
+  border-radius: var(--kit-radius-panel);
+  overflow: hidden;
+  background: linear-gradient(110deg, #190f24, #471837 49%, #130f19);
+  color: #fff;
+}
+.cover picture {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 36%;
+  mask-image: linear-gradient(to right, transparent, black 29%);
+}
+.cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.cover h1 {
+  font-size: var(--kit-type-display-size);
+  font-weight: var(--kit-type-display-weight);
+  letter-spacing: var(--kit-type-display-tracking);
+  line-height: var(--kit-type-display-line-height);
+  margin-top: 10px;
+}
+.kicker, .scenes button {
+  font: 650 11px/1.35 ui-monospace, monospace;
+  color: var(--kit-color-foreground-muted);
+  text-transform: uppercase;
+  letter-spacing: .095em;
+}
+.cover .kicker { color: #ff89be; }
+.scenes {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  gap: 1px;
+  padding: 3px;
+  background: #100b1ad9;
+  border-radius: 10px;
+}
+.scenes button { width: 34px; height: 32px; border: 1px solid transparent; border-radius: 7px; color: #fff; }
+.scenes button[aria-pressed="true"] { border-color: #ff81bc; color: #ff9cca; background: #ff6aaf20; }
+
+.cover[data-catalog="false"] { width: 100%; min-height: clamp(112px, 10vw, 150px); padding: 20px 3%; }
+.cover[data-catalog="false"] > div:first-of-type { width: 100%; }
+.cover[data-catalog="false"] h1 { margin: 0; font-size: clamp(26px, 3.3vw, 46px); max-width: 100%; }
+@media (max-width: 620px) {
+  .cover { padding: 20px; min-height: 155px; }
+  .cover picture { left: 38%; }
+  .cover img { object-position: 50% 44%; }
+  .cover h1 { max-width: 50%; font-size: 32px; }
+  .scenes { bottom: 6px; right: 6px; }
+  .cover[data-compact="true"] { min-height: 76px; padding: 12px 16px; }
+  .cover[data-compact="true"] picture { left: 54%; }
+  .cover[data-compact="true"] h1 { font-size: 22px; max-width: none; margin-top: 0; }
+  .cover[data-compact="true"] :is(.kicker, .scenes) { display: none; }
+}
+@media (max-width: 370px) {
+  .cover h1 { font-size: 28px; }
+}
