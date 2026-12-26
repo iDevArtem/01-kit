@@ -25,12 +25,12 @@ export function Chip({
   ...props
 }: ChipProps) {
   const rootClassName = joinClassNames(
-    'type-label inline-flex min-h-control items-center overflow-hidden rounded-full border tablet:min-h-control-sm',
+    'type-label inline-flex min-h-control items-center overflow-hidden rounded-full tablet:min-h-control-sm',
     'transition-[background-color,border-color,color,box-shadow] duration-fast ease-standard',
     selected
-      ? 'border-accent bg-accent-subtle text-accent-active shadow-sm'
-      : 'border-border bg-surface-subtle text-foreground-secondary shadow-sm',
-    disabled && 'border-border bg-surface-muted text-foreground-disabled shadow-none',
+      ? 'bg-accent-subtle text-accent-active'
+      : 'bg-surface-subtle text-foreground-secondary',
+    disabled && 'bg-surface-muted text-foreground-disabled shadow-none',
     className,
   );
   const labelClassName = joinClassNames(

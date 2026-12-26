@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { joinClassNames } from './utils';
 
 export const controlClassNames =
-  'type-body min-w-0 min-h-control-touch w-full rounded-control border border-border bg-surface-subtle px-4 text-foreground transition-[background-color,border-color,color] duration-fast ease-standard placeholder:text-foreground-muted hover:border-border-strong hover:bg-surface disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-foreground-disabled tablet:min-h-control';
+  'type-body min-w-0 min-h-control-touch w-full rounded-control bg-surface-subtle px-3 text-foreground transition-[background-color,border-color,color] duration-fast ease-standard placeholder:text-foreground-muted hover:bg-surface-muted disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-foreground-disabled tablet:min-h-control';
 
 export interface FieldProps {
   children: ReactNode;

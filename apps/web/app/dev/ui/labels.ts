@@ -2,6 +2,9 @@ import type { Locale } from "@/lib/api";
 import { messages } from "@/lib/i18n";
 
 const en = {
+  placement: "Placement", above: "Above", below: "Below", showToast: "Show notification",
+  autoClose: "Dismiss automatically", favoriteHint: "Favorites are easy to find in the project list.",
+  shape: "Shape", lineShape: "Line", circleShape: "Circle", blockShape: "Block",
   allView: "All projects",
   favView: "Favorites",
   archiveView: "Archive",
@@ -55,6 +58,9 @@ const en = {
 const labels: Record<Locale, typeof en> = {
   en,
   ru: {
+    placement: "Положение", above: "Сверху", below: "Снизу", showToast: "Показать уведомление",
+    autoClose: "Закрывать автоматически", favoriteHint: "Избранные проекты легко найти в списке проектов.",
+    shape: "Форма", lineShape: "Строка", circleShape: "Круг", blockShape: "Блок",
     allView: "Все проекты",
     favView: "Избранное",
     archiveView: "Архив",
@@ -105,6 +111,9 @@ const labels: Record<Locale, typeof en> = {
     selection: "Выберите значение", additional: "С подсказкой", neutral: "Нейтральный",
   },
   uk: {
+    placement: "Розташування", above: "Зверху", below: "Знизу", showToast: "Показати сповіщення",
+    autoClose: "Закривати автоматично", favoriteHint: "Обрані проєкти легко знайти в списку проєктів.",
+    shape: "Форма", lineShape: "Рядок", circleShape: "Коло", blockShape: "Блок",
     allView: "Усі проєкти",
     favView: "Обране",
     archiveView: "Архів",

@@ -39,3 +39,13 @@ export function ContentState({ state, title, description, action }: ContentState
     </div>
   );
 }
+
+export interface SkeletonProps {
+  shape?: 'line' | 'circle' | 'block';
+  width?: string | number;
+  height?: string | number;
+}
+
+export function Skeleton({ shape = 'line', width, height }: SkeletonProps) {
+  return <span aria-hidden="true" className="kit-skeleton" data-shape={shape} style={{ width, height }} />;
+}

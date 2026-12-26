@@ -46,7 +46,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         aria-invalid={ariaInvalid ?? (error ? true : undefined)}
         className={joinClassNames(
           controlClassNames,
-          'min-h-24 resize-y py-3',
+          'min-h-16 resize-y py-2',
           Boolean(error) &&
             'border-border-danger bg-danger-subtle hover:border-border-danger',
         )}

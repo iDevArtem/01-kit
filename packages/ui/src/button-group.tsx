@@ -14,8 +14,8 @@ export function ButtonGroup({ children, className, label, ...props }: ButtonGrou
     <div
       aria-label={label}
       className={joinClassNames(
-        'isolate inline-flex max-w-full [&>*:focus-visible]:z-10',
-        '[&>*:not(:first-child)]:-ml-px [&>*:not(:first-child)]:rounded-l-none',
+        'kit-button-group isolate inline-flex max-w-full [&>*:focus-visible]:z-10',
+        '[&>*:not(:first-child)]:rounded-l-none',
         '[&>*:not(:last-child)]:rounded-r-none',
         className,
       )}

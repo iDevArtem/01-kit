@@ -37,7 +37,7 @@
   padding: 12px;
   margin-bottom: 18px;
   background: var(--kit-color-surface);
-  border: 1px solid var(--kit-color-border);
+  box-shadow: var(--kit-shadow-sm);
   border-radius: var(--kit-radius-panel);
 }
 .cabinet-user > div { display: grid; min-width: 0; }
@@ -128,7 +128,7 @@
 .project-page, .project-admin { gap: 12px; }
 .space-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-width: 0; }
 .space-bar:empty { display: none; }
-.space-bar > fieldset { flex: 1 1 20rem; max-width: min(36rem, 100%); }
+.space-bar > :is(fieldset, div) { flex: 1 1 20rem; max-width: min(36rem, 100%); }
 .space-bar > fieldset > div { margin: 0; }
 .space-bar > fieldset label > span { padding-inline: 10px; }
 .space-bar > .panel { padding: 4px 14px; margin-inline-start: auto; flex-shrink: 0; max-width: 100%; }
@@ -155,7 +155,7 @@
 .project-results[data-view="list"] { grid-template-columns: minmax(0, 1fr); }
 .panel .kit-dialog-body form { margin: 0; }
 .project-tile { background: var(--kit-color-surface-subtle); border-radius: var(--kit-radius-control); }
-.project-tile[data-current="true"] { border-color: var(--kit-color-accent); }
+.project-tile[data-current="true"] { background: var(--kit-color-accent-subtle); }
 .project-tile .kit-card-body { display: flex; flex-direction: column; gap: 14px; justify-content: space-between; }
 .project-tile .row:last-child { gap: 3px; }
 .project-tile .row:last-child > button:first-child { margin-right: auto; }

@@ -15,7 +15,7 @@ export function ChoiceText({ description, disabled, error, id, label }: ChoiceTe
     <span className="grid min-w-0 gap-1">
       <span
         className={joinClassNames(
-          'type-body-small font-medium text-foreground',
+          'type-body-small font-medium text-current',
           disabled && 'text-foreground-disabled',
         )}
       >

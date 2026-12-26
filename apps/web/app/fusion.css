@@ -1,5 +1,6 @@
-/* Product-level overrides. Shared components only consume semantic tokens. */
-:root, .fusion-preview {
+/* Optional Fusion palette. The default theme is defined in design-tokens. */
+.kit-preview[data-style="Fusion"] {
+  --kit-radius-button: var(--kit-radius-control);
   color-scheme: light;
   --kit-type-display-size: clamp(2rem, 4.2vw, 3.75rem);
   --kit-type-display-weight: 760;
@@ -18,8 +19,6 @@
   --kit-type-label-weight: 560;
   --kit-radius-control: 0.6875rem;
   --kit-radius-panel: 1rem;
-  --kit-control-height: 2.75rem;
-  --kit-control-height-touch: 3rem;
   --kit-color-background: #f9f7fa;
   --kit-color-background-subtle: #f5f2f6;
   --kit-color-surface: #ffffff;
@@ -55,7 +54,7 @@
   --kit-color-focus: var(--kit-color-accent);
   --kit-color-accent-200: var(--kit-color-accent-subtle);
 }
-:root[data-theme="dark"], .fusion-preview[data-scheme="dark"] {
+.kit-preview[data-style="Fusion"][data-scheme="dark"] {
   color-scheme: dark;
   --kit-color-background: #100e15;
   --kit-color-background-subtle: #16141c;
@@ -87,21 +86,4 @@
   --kit-color-danger-hover: #ffacb6;
   --kit-color-danger-subtle: #49222c;
   --kit-color-danger-foreground: #2d0912;
-}
-
-/* Default product palette. The optional preview owns its own theme. */
-:root[data-product]:not([data-product="01-kit"]) {
-  --kit-color-accent: #354fa4;
-  --kit-color-accent-hover: #2c428b;
-  --kit-color-accent-active: #253775;
-  --kit-color-accent-subtle: #e7edff;
-  --kit-radius-panel: .875rem;
-  --kit-radius-control: .5rem;
-}
-:root[data-product]:not([data-product="01-kit"])[data-theme="dark"] {
-  --kit-color-accent: #a7bcff;
-  --kit-color-accent-hover: #c2cfff;
-  --kit-color-accent-active: #b8caff;
-  --kit-color-accent-subtle: #252f50;
-  --kit-color-accent-foreground: #0f172c;
 }

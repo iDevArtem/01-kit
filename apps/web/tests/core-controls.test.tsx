@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { nextIndex } from '../../../packages/ui/src/navigation-keys';
 
 import {
   AppShell,
@@ -17,6 +18,12 @@ import {
   ButtonGroup,
   Container,
   Dialog,
+  DropdownMenu,
+  Popover,
+  Skeleton,
+  Tabs,
+  Toast,
+  Tooltip,
   FormSections,
   MultiChoice,
   Notice,
@@ -28,6 +35,7 @@ import {
   RadioGroup,
   SearchInput,
   SegmentedControl,
+  Select,
   Stack,
   Text,
   Switch,
@@ -122,6 +130,31 @@ describe('core control semantics', () => {
     expect(search({ defaultValue: '01', disabled: true })).not.toContain('<button');
     expect(search({ defaultValue: '01', readOnly: true })).not.toContain('<button');
     expect(search({})).not.toContain('<button');
+  });
+
+  it.each([2, 3, 4, 5])('displays %i options as direct Silk choices', count => {
+    const options = Array.from({ length: count }, (_, i) => <option key={i} value={i}>{i}</option>);
+    const one = renderToStaticMarkup(<Select label="Project" defaultValue="1">{options}</Select>);
+    expect(one).toContain('role="radiogroup"');
+    expect(one).not.toContain('role="combobox"');
+    expect(one.match(/type="radio"/g)).toHaveLength(count);
+    expect(one).toContain('checked="" value="1"');
+    const many = renderToStaticMarkup(<Select multiple aria-label="Tags" defaultValue={['0', '1']}>{options}</Select>);
+    expect(many.match(/type="checkbox"/g)).toHaveLength(count);
+    expect(many.match(/checked=""/g)).toHaveLength(2);
+  });
+
+  it('links the long picker to its list and keeps its form name, selection and unavailable options', () => {
+    const html = renderToStaticMarkup(<Select aria-label="Team" name="team" value="4" onChange={() => {}}>
+      {Array.from({ length: 6 }, (_, i) => <option key={i} disabled={i === 1} value={i}>Team {i}</option>)}
+    </Select>);
+    expect(html).toMatch(/<select[^>]*name="team"[^>]*aria-hidden="true"/);
+    expect(html).toContain('role="combobox"');
+    const list = html.match(/aria-controls="([^"]+)"/)?.[1];
+    expect(html).toContain(`id="${list}" role="listbox"`);
+    expect(html.match(/role="option"/g)).toHaveLength(6);
+    expect(html).toMatch(/aria-selected="true"[^>]*><span>Team 4/);
+    expect(html).toMatch(/aria-disabled="true"[^>]*><span>Team 1/);
   });
 
   it('uses a surface accent for text and contrasting ink inside primary buttons', () => {
@@ -268,5 +301,77 @@ describe('layout semantics', () => {
     );
     expect(markup).toContain(state === 'error' ? 'role="alert"' : 'role="status"');
     expect(markup).toContain('Feedback</h3></div><button');
+  });
+});
+
+describe('overlay and tab semantics', () => {
+  const items = [
+    { value: 'a', label: 'A', content: 'First' },
+    { value: 'b', label: 'B', content: 'Second', disabled: true },
+    { value: 'c', label: 'C', content: 'Third' },
+  ];
+
+  it('links the trigger to its menu and keeps actions out of the tab sequence', () => {
+    const html = renderToStaticMarkup(<DropdownMenu label="Actions" items={items} onSelect={() => {}} />);
+    const id = html.match(/aria-controls="([^"]+)"/)?.[1];
+    expect(html).toContain(`popoverTarget="${id}"`);
+    expect(html).toContain(`id="${id}"`);
+    expect(html).toContain('aria-haspopup="menu"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('role="menu"');
+    expect(html.match(/role="menuitem" tabindex="-1"/gi)).toHaveLength(3);
+    expect(html).toMatch(/disabled="">B<\/button>/);
+  });
+
+  it('disables empty menus and labels nonmodal popovers and their close buttons', () => {
+    const html = renderToStaticMarkup(<DropdownMenu label="Actions" items={[items[1]]} onSelect={() => {}} />);
+    expect(html.split('>')[0]).toContain('disabled=""');
+    const panel = renderToStaticMarkup(<Popover label="People" closeLabel="Close">Alex</Popover>);
+    expect(panel).toContain('role="dialog" aria-label="People"');
+    expect(panel).toContain('aria-label="Close"');
+    expect(panel).toContain('popover="auto"');
+  });
+
+  it('adds a tooltip description without dropping an existing one', () => {
+    const html = renderToStaticMarkup(
+      <Tooltip text="Details"><Button aria-describedby="original">Read</Button></Tooltip>,
+    );
+    const id = html.match(/id="([^"]+)" role="tooltip"/)?.[1];
+    expect(id).toBeTruthy();
+    expect(html).toContain(`aria-describedby="original ${id}"`);
+    expect(html).toContain('Details');
+  });
+
+  it('wraps at the ends, skips disabled items and ignores the other axis', () => {
+    expect(nextIndex(items, 0, 'ArrowDown', 'vertical')).toBe(2);
+    expect(nextIndex(items, 2, 'ArrowRight', 'horizontal')).toBe(0);
+    expect(nextIndex(items, 0, 'ArrowLeft', 'horizontal')).toBe(2);
+    expect(nextIndex(items, 0, 'ArrowUp', 'horizontal')).toBe(-1);
+    expect(nextIndex(items, 2, 'Home', 'vertical')).toBe(0);
+    expect(nextIndex(items, 0, 'End', 'horizontal')).toBe(2);
+    expect(nextIndex([items[1]], 0, 'Home', 'horizontal')).toBe(-1);
+    expect(nextIndex([], 0, 'ArrowDown', 'vertical')).toBe(-1);
+  });
+
+  it('selects one enabled tab, links its panel and respects controlled values', () => {
+    const html = renderToStaticMarkup(<Tabs items={items} label="View" defaultValue="a" value="c" />);
+    expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
+    expect(html.match(/hidden=""/g)).toHaveLength(2);
+    const active = html.match(/id="([^"]+)" aria-controls="([^"]+)" aria-selected="true"[^>]*>C</);
+    expect(active).toBeTruthy();
+    expect(html).toContain(`id="${active?.[2]}" aria-labelledby="${active?.[1]}">Third`);
+    const fallback = renderToStaticMarkup(<Tabs items={items} label="View" defaultValue="b" />);
+    expect(fallback).toMatch(/aria-selected="true"[^>]*>A</);
+  });
+
+  it('keeps closed toasts silent, marks urgent messages and hides skeletons from assistive technology', () => {
+    const toast = (open: boolean) => renderToStaticMarkup(
+      <Toast open={open} closeLabel="Close" onDismiss={() => {}} tone="danger">Failed</Toast>,
+    );
+    expect(toast(false)).not.toContain('Failed');
+    expect(toast(true)).toContain('role="alert">Failed');
+    const html = renderToStaticMarkup(<Skeleton shape="circle" width={40} />);
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('width:40px');
   });
 });

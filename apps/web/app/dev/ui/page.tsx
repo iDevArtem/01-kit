@@ -11,6 +11,7 @@ import { LanguageChoice } from "@/components/preferences-toolbar";
 import { localeOf } from "@/lib/i18n";
 import { defaultLocale, name as product, slug } from "@/lib/product";
 import { Example, groups, icons, names, type Name } from "./examples";
+import { SilkBanner } from "./art";
 import { Layouts } from "./layouts";
 import { PreviewWidth } from "./shared";
 import { Forms, initialProject } from "./forms";
@@ -69,13 +70,14 @@ function Playground({ t, query }: { t: Labels; query: string }) {
 
 export default function Catalog() {
   const [locale, setLocale] = useState(localeOf(defaultLocale));
-  const [dark, setDark] = useState(true);
-  const [style, setStyle] = useState("Fusion");
+  const [dark, setDark] = useState(false);
+  const [style, setStyle] = useState("Silk");
   const [tab, setTab] = useState<Section>("components");
   const [query, setQuery] = useState("");
   const [saved, setSaved] = useState(initialProject);
   const [draft, setDraft] = useState(initialProject);
   useEffect(() => {
+    setDark(document.documentElement.dataset.theme === "dark");
     function readTab() {
       const key = window.location.hash.slice(1);
       setTab(Object.hasOwn(sections, key) ? key as Section : "components");
@@ -86,7 +88,7 @@ export default function Catalog() {
   }, []);
   const t = copyFor(locale);
   return (
-    <main lang={locale} className={`fusion-preview ${theme.fusion} ${s.root}`} data-scheme={dark ? "dark" : "light"} data-style={style}>
+    <main lang={locale} className={`kit-preview ${theme.preview} ${s.root}`} data-scheme={dark ? "dark" : "light"} data-style={style}>
       <div className={s.wrap}>
         <header className={s.header}>
           <a href="/" aria-label={product}><Mark /></a>
@@ -97,7 +99,7 @@ export default function Catalog() {
             hideLabel
             label={t.style}
             value={style}
-            options={["Fusion", "Orbit"].map((value) => ({ value, label: value }))}
+            options={["Silk", "Fusion", "Orbit"].map((value) => ({ value, label: value }))}
             onValueChange={setStyle}
           />
           <LanguageChoice className={s.quick} compact locale={locale} onChange={setLocale} />
@@ -106,7 +108,8 @@ export default function Catalog() {
             {dark ? <Sun size={19} /> : <Moon size={18} />}
           </IconButton>
         </header>
-        <Cover title={t.system} label={t.scene} kicker={slug === "01-kit" ? `01 / ${style}` : style} compact={tab === "layouts"} />
+        {style === "Silk" ? <SilkBanner title={t.system} /> :
+          <Cover title={t.system} label={t.scene} kicker={slug === "01-kit" ? `01 / ${style}` : style} compact={tab === "layouts"} />}
         <div className={s.tools}>
           <nav aria-label={t.kit}>
             {(Object.keys(sections) as Section[]).map((key) => {

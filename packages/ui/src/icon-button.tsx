@@ -4,11 +4,11 @@ import { joinClassNames } from './utils';
 
 const iconButtonVariants = {
   danger:
-    'border-transparent bg-danger-subtle text-danger hover:bg-danger hover:text-danger-foreground active:bg-danger-hover',
+    'bg-danger-subtle text-danger hover:bg-danger hover:text-danger-foreground active:bg-danger-hover',
   ghost:
-    'border-transparent bg-transparent text-foreground-secondary hover:border-border hover:bg-surface-subtle hover:text-foreground active:bg-surface-muted',
+    'bg-transparent text-foreground-secondary hover:bg-surface-subtle hover:text-foreground active:bg-surface-muted',
   secondary:
-    'border-border bg-surface-subtle text-foreground-secondary shadow-sm hover:border-border-strong hover:bg-surface hover:text-foreground active:bg-surface-muted active:shadow-none',
+    'bg-surface-subtle text-foreground-secondary hover:bg-surface hover:text-foreground active:bg-surface-muted active:shadow-none',
 } as const;
 
 const iconButtonSizes = {
@@ -40,9 +40,9 @@ export function IconButton({
     <button
       aria-label={label}
       className={joinClassNames(
-        'inline-flex shrink-0 items-center justify-center rounded-control border',
+        'kit-button inline-flex shrink-0 items-center justify-center rounded-button',
         'transition-[background-color,border-color,color,box-shadow] duration-fast ease-standard',
-        'disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-muted disabled:text-foreground-disabled disabled:shadow-none',
+        'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-foreground-disabled disabled:shadow-none',
         iconButtonVariants[variant],
         iconButtonSizes[size],
         className,

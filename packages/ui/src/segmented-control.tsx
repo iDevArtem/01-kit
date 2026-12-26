@@ -60,7 +60,7 @@ export function SegmentedControl({
       >
         {label}
       </legend>
-      <div className="inline-flex w-fit max-w-full justify-self-start mt-2 rounded-lg border border-border bg-surface-muted p-1 shadow-sm">
+      <div className="inline-flex w-fit max-w-full justify-self-start mt-2 rounded-button bg-surface-muted p-[3px]">
         {options.map((option) => (
           <label
             className={joinClassNames(
@@ -71,7 +71,7 @@ export function SegmentedControl({
           >
             <input
               checked={selectedValue === option.value}
-              className="peer sr-only"
+              className="peer sr-only appearance-none"
               disabled={option.disabled}
               name={name ?? generatedName}
               onChange={() => select(option.value)}
@@ -80,9 +80,9 @@ export function SegmentedControl({
             />
             <span
               className={joinClassNames(
-                'type-label flex min-h-control items-center justify-center text-center [overflow-wrap:anywhere] rounded-md border border-transparent px-4 text-foreground-muted tablet:min-h-control-sm tablet:px-3',
+                'type-label flex min-h-control items-center justify-center text-center [overflow-wrap:anywhere] rounded-button px-3 text-foreground-muted tablet:min-h-control-sm tablet:px-2.5',
                 'transition-[background-color,color,box-shadow] duration-fast ease-standard',
-                'peer-checked:border-border peer-checked:bg-accent-subtle peer-checked:text-accent-active peer-checked:shadow-sm',
+                'peer-checked:bg-surface peer-checked:text-accent-active peer-checked:shadow-sm',
                 'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus',
                 'peer-disabled:text-foreground-disabled',
               )}

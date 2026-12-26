@@ -189,3 +189,35 @@ export function Art({ n }: { n: number }) {
     </svg>
   );
 }
+
+// The catalogue shares the lab's ribbon, with no dependency on experimental assets.
+export function SilkBanner({ title }: { title: string }) {
+  const id = useId();
+  const colors = ["#fff3e5", "#ffccb9", "#f3aacc", "#9b5998", "#ffbad6", "#fff6dc"];
+  return (
+    <div className={s.silk}>
+      <h1>
+        <svg aria-hidden="true" viewBox="-22 -22 44 44" fill="currentColor">
+          {[0, 90, 180, 270].map(angle => (
+            <path key={angle} transform={`rotate(${angle})`} d="M0 0 Q-21 0 -20 -14 Q-19 -22 -9 -17 Q-2 -13 0 0" />
+          ))}
+        </svg>
+        Silk
+      </h1>
+      <span>{title}</span>
+      <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            {colors.map((color, i) => <stop key={color} offset={i / (colors.length - 1)} stopColor={color} />)}
+          </linearGradient>
+        </defs>
+        <g transform="translate(302 147) rotate(-26)" stroke="white" strokeWidth="1.2" strokeOpacity=".58" fill={`url(#${id})`}>
+          {Array.from({ length: 52 }, (_, i) => (
+            <rect key={i} x={-270 + i * 7} y="-120" width="180" height="246" rx="85"
+              transform={`rotate(${(68 * Math.sin(i * .113)).toFixed(4)} ${-180 + 7 * i} 0)`} />
+          ))}
+        </g>
+      </svg>
+    </div>
+  );
+}

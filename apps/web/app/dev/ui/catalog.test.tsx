@@ -23,8 +23,13 @@ for (const locale of locales) {
       expect(html).toContain(t.settings);
       expect(html).toContain(`&lt;${name} `);
       expect(html).not.toContain("undefined");
-      // A native select is legitimate inside the Select demo only.
-      expect(html.match(/<select\b/g) ?? []).toHaveLength(name === "Select" ? 1 : 0);
+      // The picker retains a non-interactive form control for submission only.
+      const longList = ["Select", "Text", "Heading"].includes(name);
+      expect(html.match(/role="combobox"/g) ?? []).toHaveLength(longList ? 1 : 0);
+      for (const field of html.match(/<select\b[^>]*>/g) ?? []) {
+        expect(field).toContain('aria-hidden="true"');
+        expect(field).toMatch(/tabindex="-1"/i);
+      }
     });
     it("copies working toggles and translates the labels of state values", () => {
       const example = (name: keyof typeof ui) => renderToStaticMarkup(<Example name={name} t={t} />);

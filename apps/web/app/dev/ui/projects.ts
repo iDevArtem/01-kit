@@ -18,7 +18,7 @@ export type Filters = {
 
 export const defaults: Filters = { folder: "allView", phase: "anyView", query: "", order: "recentView" };
 
-// Fusion's sample order is newest first. Only these fixtures know about projects.
+// The sample order is newest first. Only these fixtures know about projects.
 const fixtures = [
   ["Orbit Studio", "projectKind", 76, [1, 0, 2], true],
   ["Forma", "designKind", 54, [3, 4, 0, 1], true],

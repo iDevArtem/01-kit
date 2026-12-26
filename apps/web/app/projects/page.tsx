@@ -467,7 +467,7 @@ function Projects() {
       {notice}
       <div className="card-stack project-page">
         <fieldset disabled={busy} className="space-bar">
-          {spaces.length > 1 && (spaces.length <= 4 ? (
+          {spaces.length > 1 && (spaces.length <= 5 ? (
             <SegmentedControl label={t.workspace} hideLabel layout="adaptive"
               value={space.id} onValueChange={(id) => void run(() => select(id))}
               options={spaces.map((item) => ({ value: item.id, label: item.personal ? t.personalSpace : item.name }))} />

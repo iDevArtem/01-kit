@@ -41,46 +41,49 @@
   --kit-color-red-700: #b24b58;
   --kit-color-red-800: #973c48;
 
+  /* Silk. Gradients use the local accent, including product-specific overrides. */
+  --kit-radius-button: var(--kit-radius-full);
+
   /* Semantic background and surface model. */
-  --kit-color-background: var(--kit-color-neutral-50);
-  --kit-color-background-subtle: var(--kit-color-neutral-25);
-  --kit-color-surface: var(--kit-color-neutral-0);
-  --kit-color-surface-subtle: var(--kit-color-neutral-25);
-  --kit-color-surface-muted: var(--kit-color-neutral-100);
-  --kit-color-surface-elevated: var(--kit-color-neutral-0);
-  --kit-color-surface-overlay: var(--kit-color-neutral-0);
-  --kit-color-overlay-scrim: rgb(16 23 28 / 44%);
+  --kit-color-background: light-dark(#faf5fa, #211925);
+  --kit-color-background-subtle: light-dark(#f8f1f7, #2c2131);
+  --kit-color-surface: light-dark(#fffdff, #312638);
+  --kit-color-surface-subtle: light-dark(#f6eff6, #271d2d);
+  --kit-color-surface-muted: light-dark(#f1e8f0, #251b2b);
+  --kit-color-surface-elevated: var(--kit-color-surface);
+  --kit-color-surface-overlay: light-dark(#fffdff, #382b40);
+  --kit-color-overlay-scrim: rgb(39 21 44 / 42%);
 
   /* Semantic foreground roles. */
-  --kit-color-foreground: var(--kit-color-neutral-950);
-  --kit-color-foreground-secondary: var(--kit-color-neutral-700);
-  --kit-color-foreground-muted: var(--kit-color-neutral-600);
-  --kit-color-foreground-disabled: var(--kit-color-neutral-500);
+  --kit-color-foreground: light-dark(#49394e, #fbeefa);
+  --kit-color-foreground-secondary: light-dark(#624f69, #ead9e9);
+  --kit-color-foreground-muted: light-dark(#786580, #d0b7cb);
+  --kit-color-foreground-disabled: light-dark(#a794aa, #95839c);
 
   /* Semantic borders and dividers. */
-  --kit-color-border: var(--kit-color-neutral-200);
-  --kit-color-border-strong: var(--kit-color-neutral-300);
-  --kit-color-border-focus: var(--kit-color-accent-500);
-  --kit-color-border-danger: var(--kit-color-red-700);
-  --kit-color-divider: var(--kit-color-neutral-150);
+  --kit-color-border: light-dark(#efe4ec, #493649);
+  --kit-color-border-strong: light-dark(#bc99b7, #966e92);
+  --kit-color-border-focus: var(--kit-color-accent);
+  --kit-color-border-danger: var(--kit-color-danger);
+  --kit-color-divider: var(--kit-color-border);
 
   /* Semantic accent and status roles. */
-  --kit-color-accent: var(--kit-color-accent-600);
-  --kit-color-accent-hover: var(--kit-color-accent-700);
-  --kit-color-accent-active: var(--kit-color-accent-800);
-  --kit-color-accent-subtle: var(--kit-color-accent-100);
-  --kit-color-accent-foreground: var(--kit-color-neutral-0);
-  --kit-color-focus: var(--kit-color-accent-500);
-  --kit-color-success: var(--kit-color-green-700);
-  --kit-color-success-subtle: var(--kit-color-green-50);
-  --kit-color-info: var(--kit-color-info-700);
-  --kit-color-info-subtle: var(--kit-color-info-50);
-  --kit-color-warning: var(--kit-color-amber-800);
-  --kit-color-warning-subtle: var(--kit-color-amber-50);
-  --kit-color-danger: var(--kit-color-red-700);
-  --kit-color-danger-hover: var(--kit-color-red-800);
-  --kit-color-danger-subtle: var(--kit-color-red-50);
-  --kit-color-danger-foreground: var(--kit-color-neutral-0);
+  --kit-color-accent: light-dark(#954f88, #edaee3);
+  --kit-color-accent-hover: light-dark(#85447b, #f3c1eb);
+  --kit-color-accent-active: light-dark(#813c77, #ffcbf3);
+  --kit-color-accent-subtle: light-dark(#faeaf6, #50334f);
+  --kit-color-accent-foreground: light-dark(#fff, #3c233e);
+  --kit-color-focus: var(--kit-color-accent);
+  --kit-color-success: light-dark(#237456, #88e3bb);
+  --kit-color-success-subtle: light-dark(#e4f6ef, #203f39);
+  --kit-color-info: light-dark(#485f9c, #b2c9ff);
+  --kit-color-info-subtle: light-dark(#ebefff, #323c5a);
+  --kit-color-warning: light-dark(#945615, #ffcd91);
+  --kit-color-warning-subtle: light-dark(#fff2de, #503826);
+  --kit-color-danger: light-dark(#b13958, #ffa4b9);
+  --kit-color-danger-hover: light-dark(#97304d, #ffbccb);
+  --kit-color-danger-subtle: light-dark(#ffebef, #542d41);
+  --kit-color-danger-foreground: light-dark(#fff, #4e1934);
 
   /* Font families are supplied centrally by the consuming app. */
   --kit-font-interface: var(--font-interface, ui-sans-serif, system-ui, sans-serif);
@@ -97,19 +100,19 @@
   --kit-type-heading-1-tracking: -0.02em;
   --kit-type-heading-2-size: 1.375rem;
   --kit-type-heading-2-line-height: 1.75rem;
-  --kit-type-heading-2-weight: 600;
-  --kit-type-heading-2-tracking: -0.015em;
+  --kit-type-heading-2-weight: 700;
+  --kit-type-heading-2-tracking: -.04em;
   --kit-type-heading-3-size: 1.125rem;
   --kit-type-heading-3-line-height: 1.5rem;
   --kit-type-heading-3-weight: 600;
-  --kit-type-heading-3-tracking: -0.01em;
+  --kit-type-heading-3-tracking: -.03em;
   --kit-type-input-size: 1rem;
-  --kit-type-body-tracking: normal;
-  --kit-type-body-size: 0.9375rem;
-  --kit-type-body-line-height: 1.5rem;
-  --kit-type-body-weight: 400;
-  --kit-type-body-small-size: 0.875rem;
-  --kit-type-body-small-line-height: 1.25rem;
+  --kit-type-body-tracking: -0.015em;
+  --kit-type-body-size: 0.875rem;
+  --kit-type-body-line-height: 1.25rem;
+  --kit-type-body-weight: 460;
+  --kit-type-body-small-size: 0.8125rem;
+  --kit-type-body-small-line-height: 1.125rem;
   --kit-type-body-small-weight: 400;
   --kit-type-label-size: 0.8125rem;
   --kit-type-label-line-height: 1.125rem;
@@ -147,8 +150,8 @@
   --kit-radius-xs: 0.25rem;
   --kit-radius-sm: 0.5rem;
   --kit-radius-md: 0.75rem;
-  --kit-radius-panel: var(--kit-radius-lg);
-  --kit-radius-control: 0.875rem;
+  --kit-radius-panel: 1.125rem;
+  --kit-radius-control: 0.6875rem;
   --kit-radius-lg: 1rem;
   --kit-radius-xl: 1.25rem;
   --kit-radius-2xl: 1.75rem;
@@ -160,10 +163,10 @@
   --kit-focus-ring-offset: 2px;
 
   /* Restrained elevation for floating or overlay UI, not page grouping. */
-  --kit-shadow-sm: 0 1px 2px rgb(16 23 28 / 5%);
-  --kit-shadow-md: 0 8px 24px rgb(16 23 28 / 8%);
+  --kit-shadow-sm: 0 2px 4px #6a36580a;
+  --kit-shadow-md: 0 4px 16px -6px rgb(84 41 78 / 11%), 0 1px 3px rgb(84 41 78 / 4%);
   --kit-shadow-lg: 0 16px 40px rgb(16 23 28 / 10%);
-  --kit-shadow-overlay: 0 24px 64px rgb(16 23 28 / 14%);
+  --kit-shadow-overlay: 0 16px 48px rgb(49 20 53 / 19%), 0 2px 8px rgb(49 20 53 / 8%);
 
   /* Functional motion only. */
   --kit-duration-fast: 120ms;
@@ -178,9 +181,9 @@
   --kit-layout-reading-width: 45rem;
   --kit-layout-content-width: 70rem;
   --kit-layout-wide-width: 80rem;
-  --kit-control-height-sm: 2.25rem;
-  --kit-control-height: 2.5rem;
-  --kit-control-height-touch: 2.75rem;
+  --kit-control-height-sm: 1.875rem;
+  --kit-control-height: 2.25rem;
+  --kit-control-height-touch: 2.625rem;
   --kit-icon-size-sm: 1rem;
   --kit-icon-size-md: 1.25rem;
   --kit-icon-size-lg: 1.5rem;
@@ -198,3 +201,6 @@
     --kit-layout-gutter: 2.5rem;
   }
 }
+
+:root[data-theme="dark"], [data-scheme="dark"] { color-scheme: dark; }
+[data-scheme="light"] { color-scheme: light; }

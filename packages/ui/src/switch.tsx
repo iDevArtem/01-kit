@@ -25,12 +25,12 @@ export function Switch({
   return (
     <label
       className={joinClassNames(
-        'group flex min-h-control-touch items-start gap-3',
+        'kit-switch group flex min-h-control items-center gap-2',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         className,
       )}
     >
-      <span className="relative mt-0.5 flex h-6 w-10 shrink-0">
+      <span className="relative flex h-5 w-9 shrink-0">
         <input
           {...props}
           aria-describedby={getFieldDescriptionIds(
@@ -47,9 +47,9 @@ export function Switch({
         />
         <span
           aria-hidden="true"
-          className="kit-switch-track pointer-events-none absolute inset-0 rounded-full border border-border-strong bg-surface-muted transition-[background-color,border-color] duration-fast ease-standard peer-checked:border-accent peer-checked:bg-accent peer-hover:border-border-focus peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:border-border peer-disabled:bg-surface-muted"
+          className="kit-switch-track pointer-events-none absolute inset-0 rounded-full bg-border-strong transition-[background-color,border-color] duration-fast ease-standard peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:bg-surface-muted"
         >
-          <span className="kit-switch-thumb absolute left-px top-px size-5 rounded-full border border-border-strong bg-surface shadow-sm transition-transform duration-fast ease-standard peer-disabled:bg-surface-subtle" />
+          <span className="kit-switch-thumb absolute left-0.5 top-0.5 size-4 rounded-full bg-surface shadow-sm transition-transform duration-fast ease-standard peer-disabled:bg-surface-subtle" />
         </span>
       </span>
       <ChoiceText

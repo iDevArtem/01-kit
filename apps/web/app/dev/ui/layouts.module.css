@@ -10,7 +10,7 @@
   container: preview / inline-size;
   margin: auto;
   min-width: 0;
-  border: var(--line);
+  box-shadow: var(--kit-shadow-md);
   border-radius: var(--panel);
   overflow: clip;
 }
@@ -27,10 +27,10 @@
   background: var(--base);
 }
 .views label > span, .switcher label > span {
-  min-height: 36px;
+  min-height: 32px;
   font-size: 13px;
   padding-inline: 10px;
-  border-radius: var(--kit-radius-sm);
+  border-radius: var(--kit-radius-button);
 }
 .views label > span > span { display: flex; }
 .filters .switcher { flex: 1 1 25rem; }
@@ -112,4 +112,41 @@
   .toolbar .switcher { flex: 1; min-width: 0; }
   .toolbar .switcher > div { width: 100%; gap: 0; }
   .toolbar .switcher label > span { padding-inline: 3px; font-size: 12px; }
+}
+
+.silk {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 16px;
+  isolation: isolate;
+  padding: 16px 20px;
+  overflow: hidden;
+  border-radius: var(--kit-radius-panel);
+  background: linear-gradient(105deg, light-dark(#f6deec, #4c304b), light-dark(#ffebe2, #694255));
+}
+.silk h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 28px;
+  font-weight: 710;
+}
+.silk h1 svg { width: 1em; color: var(--kit-color-accent); }
+.silk > span { font-size: 13px; font-weight: 530; }
+.silk > svg {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 48%;
+  height: 100%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black 38%);
+}
+[data-scheme="dark"] .silk > svg { filter: brightness(.76) saturate(1.18); }
+@media(max-width: 620px) {
+  .silk { padding: 12px 14px; gap: 10px; }
+  .silk h1 { font-size: 23px; }
+  .silk > span { max-width: 105px; font-size: 12px; line-height: 1.25; }
+  .silk > svg { width: 38%; }
 }

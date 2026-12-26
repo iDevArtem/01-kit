@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Minus } from 'lucide-react';
+import { Check, Minus, Plus } from 'lucide-react';
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 
@@ -49,12 +49,12 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
   return (
     <label
       className={joinClassNames(
-        'group flex min-h-control-touch items-start gap-3',
+        'kit-choice group inline-flex items-center gap-1.5',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         className,
       )}
     >
-      <span className="relative mt-1 flex size-5 shrink-0">
+      <span className="relative flex size-4 shrink-0">
         <input
           {...props}
           aria-checked={indeterminate ? 'mixed' : undefined}
@@ -74,16 +74,9 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         />
         <span
           aria-hidden="true"
-          className={joinClassNames(
-            'kit-checkbox-visual pointer-events-none absolute inset-0 flex items-center justify-center rounded-xs border bg-surface-subtle text-accent-foreground',
-            'transition-[background-color,border-color,color] duration-fast ease-standard',
-            'peer-checked:border-accent peer-checked:bg-accent peer-data-[indeterminate=true]:border-accent peer-data-[indeterminate=true]:bg-accent',
-            'peer-hover:border-border-focus',
-            'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus',
-            'peer-disabled:border-border peer-disabled:bg-surface-muted peer-disabled:text-foreground-disabled',
-            error ? 'border-border-danger' : 'border-border-strong',
-          )}
+          className="kit-checkbox-visual pointer-events-none absolute inset-0 flex items-center justify-center"
         >
+          <Plus className="kit-checkbox-add" size={14} />
           <Mark
             className="kit-checkbox-mark transition-opacity duration-fast"
             size={14}

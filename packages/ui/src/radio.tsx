@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { useId } from 'react';
 import type { FieldsetHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 
@@ -25,12 +26,12 @@ export function Radio({
   return (
     <label
       className={joinClassNames(
-        'group flex min-h-control-touch items-start gap-3',
+        'kit-choice group inline-flex items-center gap-1.5',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         className,
       )}
     >
-      <span className="relative mt-1 flex size-5 shrink-0">
+      <span className="relative flex size-4 shrink-0">
         <input
           {...props}
           aria-describedby={getFieldDescriptionIds(
@@ -44,12 +45,7 @@ export function Radio({
           id={controlId}
           type="radio"
         />
-        <span
-          aria-hidden="true"
-          className="kit-radio-visual pointer-events-none absolute inset-0 flex items-center justify-center rounded-full border border-border-strong bg-surface-subtle transition-[background-color,border-color] duration-fast ease-standard peer-checked:border-accent peer-checked:bg-accent-subtle peer-hover:border-border-focus peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:border-border peer-disabled:bg-surface-muted"
-        >
-          <span className="kit-radio-dot size-2 rounded-full bg-accent transition-opacity duration-fast" />
-        </span>
+        <Check aria-hidden="true" size={16} className="kit-radio-mark pointer-events-none" />
       </span>
       <ChoiceText
         description={description}
@@ -84,7 +80,7 @@ export function RadioGroup({
     <fieldset
       aria-describedby={getFieldDescriptionIds(groupId, description, error, describedBy)}
       aria-invalid={error ? true : undefined}
-      className={joinClassNames('grid min-w-0 gap-3', className)}
+      className={joinClassNames('kit-radio-group grid min-w-0 gap-2', className)}
       {...props}
     >
       <legend className="type-label text-foreground">{label}</legend>
@@ -99,7 +95,7 @@ export function RadioGroup({
       <div
         className={joinClassNames(
           orientation === 'horizontal'
-            ? 'flex flex-wrap items-start gap-x-6 gap-y-2'
+            ? 'flex flex-wrap items-start gap-1.5'
             : 'grid gap-2',
         )}
       >

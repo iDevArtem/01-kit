@@ -1,16 +1,16 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 import { joinClassNames } from './utils';
 
 const buttonVariants = {
   danger:
-    'border-border-danger bg-danger text-danger-foreground shadow-sm hover:bg-danger-hover active:bg-danger-hover active:shadow-none',
+    'bg-danger text-danger-foreground hover:bg-danger-hover active:bg-danger-hover active:shadow-none',
   ghost:
-    'border-transparent bg-transparent text-foreground-secondary hover:border-border hover:bg-surface-subtle hover:text-foreground active:bg-surface-muted',
+    'bg-transparent text-foreground-secondary hover:bg-surface-subtle hover:text-foreground active:bg-surface-muted',
   primary:
-    'border-accent bg-accent text-accent-foreground shadow-sm hover:border-accent-hover hover:bg-accent-hover active:border-accent-active active:bg-accent-active active:shadow-none',
+    'bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active active:shadow-none',
   secondary:
-    'border-border bg-surface-subtle text-foreground shadow-sm hover:border-border-strong hover:bg-surface active:bg-surface-muted active:shadow-none',
+    'bg-surface-subtle text-foreground hover:bg-surface-muted active:bg-accent-subtle active:shadow-none',
 } as const;
 
 const buttonSizes = {
@@ -19,7 +19,7 @@ const buttonSizes = {
   sm: 'min-h-control px-4 tablet:min-h-control-sm tablet:px-3',
 } as const;
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   leadingIcon?: ReactNode;
   loading?: boolean;
   size?: keyof typeof buttonSizes;
@@ -44,9 +44,9 @@ export function Button({
     <button
       aria-busy={loading || ariaBusy || undefined}
       className={joinClassNames(
-        'type-label inline-flex min-w-0 max-w-full items-center justify-center gap-2 [overflow-wrap:anywhere] rounded-control border',
+        'type-label kit-button inline-flex min-w-0 max-w-full items-center justify-center gap-2 [overflow-wrap:anywhere] rounded-button',
         'transition-[background-color,border-color,color,box-shadow] duration-fast ease-standard',
-        'disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-muted disabled:text-foreground-disabled disabled:shadow-none',
+        'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-foreground-disabled disabled:shadow-none',
         buttonVariants[variant],
         buttonSizes[size],
         className,

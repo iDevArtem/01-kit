@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import {
+  Bell, GalleryVertical, MessageCircle, PanelTopOpen, PanelTopDashed, Rows2,
   CircleUser, Columns3, IdCard, List, ListCollapse, Menu, PanelTop, Table2, Users, GalleryHorizontal, Inbox,
   AlignLeft, AppWindow, BadgeCheck, Box, CircleDot, Columns2, Heading as TypeIcon,
   ListChecks, MessageSquareText, PanelsTopLeft, SlidersHorizontal, SquareDashed,
@@ -7,6 +8,7 @@ import {
   SquareMousePointer, Tag, Text as TextIcon, TextCursorInput, ToggleRight,
 } from "lucide-react";
 import {
+  DropdownMenu, Popover, Skeleton, Tabs, Toast, Tooltip,
   AppShell, Avatar, AvatarGroup, Card, CardGrid, ContentState, ListGroup, ListItem, Navigation, Progress, Table,
   Badge, Button, ButtonGroup, Checkbox, Chip, Container, Dialog, FormSections, Heading, IconButton,
   Input, MultiChoice, Notice, Radio, RadioGroup, SearchInput, SegmentedControl, Select, Slider, Stack, Switch, Text, Textarea,
@@ -19,6 +21,7 @@ import s from "./catalog.module.css";
 
 export type Name = keyof typeof import("@zeroone-delivery/ui");
 export const icons = {
+  DropdownMenu: Rows2, Popover: PanelTopOpen, Tooltip: MessageCircle, Toast: Bell, Tabs: PanelTopDashed, Skeleton: GalleryVertical,
   AppShell: PanelTop, Navigation: Menu, Card: IdCard, CardGrid: Columns3, ListGroup: ListCollapse,
   ListItem: List, Table: Table2, Avatar: CircleUser, AvatarGroup: Users, Progress: GalleryHorizontal, ContentState: Inbox,
   Button: MousePointer2, IconButton: SquareMousePointer, ButtonGroup: Columns2,
@@ -32,8 +35,8 @@ export const names = Object.keys(icons) as Name[];
 export const groups = {
   action: ["Button", "IconButton", "ButtonGroup"],
   dataDisplay: ["Card", "CardGrid", "ListGroup", "ListItem", "Table",
-    "Avatar", "AvatarGroup", "Progress", "ContentState"],
-  interactions: ["Dialog", "FormSections", "MultiChoice", "Slider", "Notice"],
+    "Avatar", "AvatarGroup", "Progress", "ContentState", "Skeleton"],
+  interactions: ["Dialog", "DropdownMenu", "Popover", "Tooltip", "Toast", "Tabs", "FormSections", "MultiChoice", "Slider", "Notice"],
   inputs: ["Input", "SearchInput", "Textarea", "Select"],
   options: ["Checkbox", "Switch", "Radio", "RadioGroup", "SegmentedControl"],
   status: ["Badge", "Chip"], type: ["Heading", "Text"], layout: ["AppShell", "Navigation", "Stack", "Container"],
@@ -65,10 +68,17 @@ export function Example({ name, t }: { name: Name; t: Labels }) {
   }
   function choice<const T extends string>(key: keyof Labels, options: readonly T[], initial: T) {
     const labels: Record<string, string> = {
+      top: t.above, bottom: t.below, line: t.lineShape, circle: t.circleShape, block: t.blockShape,
       empty: t.zero, loading: t.loadingState, error: t.errorState, notes: t.notes,
       members: t.members, modal: t.modal, panel: t.panel,
     };
     const value = options.find((option) => option === values[key]) ?? initial;
+    if (options.length > 5) {
+      controls.push(<Select key={key} label={t[key]} value={value} onChange={event => change(key, event.target.value)}>
+        {options.map(option => <option key={option} value={option}>{labels[option] ?? option}</option>)}
+      </Select>);
+      return value;
+    }
     controls.push(
       <SegmentedControl
         key={key}
@@ -188,6 +198,86 @@ ${rows.map((p) => `    <tr><th scope="row">${p.name}</th><td>${p.progress}%</td>
         const title = { empty: t.noneView, loading: t.loading, error: t.loadFailed }[state];
         return sample(<ContentState state={state} title={title} />, `<ContentState state="${state}" title="${title}" />`);
       }
+      case "DropdownMenu": {
+        const props = { label: t.actionsView, side: choice("placement", ["bottom", "top"], "bottom") };
+        const items = [
+          { value: "edit", label: t.edit },
+          { value: "favorite", label: t.pinView, disabled: disabled() },
+          { value: "archive", label: t.sendView, danger: true },
+        ];
+        return interactive(<DropdownMenu {...props} items={items}
+          onSelect={(value) => setResult(items.find((item) => item.value === value)?.label ?? "")} />,
+          `<>
+  <DropdownMenu${attrs(props)} items={items}
+    onSelect={(value) => setResult(items.find((item) => item.value === value)?.label ?? "")} />
+  {result && <output>${t.selected} · {result}</output>}
+</>`, [name], `const items = ${JSON.stringify(items, null, 2)};
+  const [result, setResult] = useState("");`);
+      }
+      case "Popover": {
+        const props = { label: t.members, closeLabel: t.close, disabled: disabled(),
+          side: choice("placement", ["bottom", "top"], "bottom") };
+        return sample(<Popover {...props}>
+          <Stack gap="sm">
+            {team.slice(0, 3).map((person) => <Stack key={person.id} direction="row" align="center" gap="sm">
+              <Avatar name={person.name} size="sm" />{person.name}
+            </Stack>)}
+          </Stack>
+        </Popover>, `<Popover${attrs(props)}>
+  <Stack gap="sm">
+    {${JSON.stringify(team.slice(0, 3))}.map((person) => (
+      <Stack key={person.id} direction="row" align="center" gap="sm">
+        <Avatar name={person.name} size="sm" />{person.name}
+      </Stack>
+    ))}
+  </Stack>
+</Popover>`, [name, "Stack", "Avatar"]);
+      }
+      case "Tooltip": {
+        const props = { text: t.favoriteHint, side: choice("placement", ["top", "bottom"], "top") };
+        return interactive(<Tooltip {...props}>
+          <Button onClick={() => setOpen(!open)}>{open ? t.unpinView : t.pinView}</Button>
+        </Tooltip>, `<Tooltip${attrs(props)}>
+  <Button onClick={() => setPinned(!pinned)}>
+    {pinned ? "${t.unpinView}" : "${t.pinView}"}
+  </Button>
+</Tooltip>`, [name, "Button"], "const [pinned, setPinned] = useState(false);");
+      }
+      case "Toast": {
+        const tone = choice("tone", ["success", "info", "warning", "danger"], "success");
+        const duration = tone !== "danger" && toggle("autoClose", true) ? 5000 : 0;
+        const message = { info: t.local, success: t.saved, warning: t.discardHint, danger: t.saveError }[tone];
+        return interactive(<>
+          <Button onClick={() => setOpen(true)} disabled={open}>{t.showToast}</Button>
+          <Toast tone={tone} open={open} closeLabel={t.close} duration={duration}
+            onDismiss={() => setOpen(false)}>{message}</Toast>
+        </>, `<>
+  <Button onClick={() => setOpen(true)} disabled={open}>${t.showToast}</Button>
+  <Toast tone="${tone}" open={open} closeLabel="${t.close}" duration={${duration}}
+    onDismiss={() => setOpen(false)}>${message}</Toast>
+</>`, [name, "Button"], "const [open, setOpen] = useState(false);");
+      }
+      case "Tabs": {
+        const items = [
+          { value: "project", label: t.projects, content: samples[0].name },
+          { value: "members", label: t.members, content: "Alex, Sam", disabled: disabled() },
+          { value: "notes", label: t.notes, content: t.local },
+        ];
+        return sample(<Tabs label={t.workspace} items={items} />,
+          `<Tabs label="${t.workspace}" items={${JSON.stringify(items, null, 2)}} />`);
+      }
+      case "Skeleton": {
+        const shape = choice("shape", ["line", "circle", "block"], "line");
+        return sample(<Stack role="status" aria-label={t.loadingState} gap="sm">
+          <Skeleton shape={shape} />
+          <Skeleton width="80%" />
+          <Skeleton width="56%" />
+        </Stack>, `<Stack role="status" aria-label="${t.loadingState}" gap="sm">
+  <Skeleton shape="${shape}" />
+  <Skeleton width="80%" />
+  <Skeleton width="56%" />
+</Stack>`, ["Stack", name]);
+      }
       case "Dialog": {
         const props = { title: t.example, closeLabel: t.close, variant: choice("variant", ["modal", "panel"], "modal") };
         return interactive(<>
@@ -262,7 +352,7 @@ ${rows.map((p) => `    <tr><th scope="row">${p.name}</th><td>${p.progress}%</td>
         return sample(<Input {...props} />, `<Input${attrs(props)} />`);
       }
       case "SearchInput": {
-        const props = { label: t.search, clearLabel: t.clear, defaultValue: "Fusion", disabled: disabled() };
+        const props = { label: t.search, clearLabel: t.clear, defaultValue: "Silk", disabled: disabled() };
         return sample(<SearchInput {...props} />, `<SearchInput${attrs(props)} />`);
       }
       case "Textarea": {
@@ -270,7 +360,8 @@ ${rows.map((p) => `    <tr><th scope="row">${p.name}</th><td>${p.progress}%</td>
         return sample(<Textarea {...props} />, `<Textarea${attrs(props)} />`);
       }
       case "Select": {
-        const props = { label: t.layout, ...fields() };
+        const props = { label: t.projects, ...fields() };
+        const options = samples.map(item => ({ value: String(item.id), label: item.name }));
         return sample(<Select {...props}>{options.map(({ value, label }) =>
           <option key={value} value={value}>{label}</option>)}</Select>,
           `<Select${attrs(props)}>\n${options.map(({ value, label }) => `  <option value="${value}">${label}</option>`).join("\n")}\n</Select>`);
@@ -308,8 +399,8 @@ ${rows.map((p) => `    <tr><th scope="row">${p.name}</th><td>${p.progress}%</td>
       }
       case "Chip": {
         const props = { selected: toggle("selected", true), disabled: disabled() };
-        return interactive(<Chip {...props} onSelect={() => change("selected", !props.selected)}>Fusion</Chip>,
-          `<Chip${attrs({ disabled: props.disabled })} selected={selected} onSelect={() => setSelected(!selected)}>Fusion</Chip>`,
+        return interactive(<Chip {...props} onSelect={() => change("selected", !props.selected)}>Silk</Chip>,
+          `<Chip${attrs({ disabled: props.disabled })} selected={selected} onSelect={() => setSelected(!selected)}>Silk</Chip>`,
           [name], `const [selected, setSelected] = useState(${props.selected});`);
       }
       case "Heading": {

@@ -365,5 +365,11 @@ it("uses direct workspace choices and switches to a picker for a long list", () 
   expect(four).toContain('data-segments="adaptive"');
   expect(four).not.toContain("<select");
   data.spaces.push({ ...data.spaces[0], id: "5" });
-  expect(renderToStaticMarkup(<Projects />)).toContain("<select");
+  const five = renderToStaticMarkup(<Projects />);
+  expect(five).toContain('data-segments="adaptive"');
+  expect(five).not.toContain("<select");
+  data.spaces.push({ ...data.spaces[0], id: "6" });
+  const six = renderToStaticMarkup(<Projects />);
+  expect(six).toContain('role="combobox"');
+  expect(six.match(/role="option"/g)).toHaveLength(6);
 });

@@ -1,0 +1,121 @@
+/* Silk uses semantic roles so scoped themes can override the palette. */
+@layer components {
+  .kit-button, .kit-switch-track, .kit-checkbox-visual {
+    --kit-fill: linear-gradient(135deg,
+      color-mix(in srgb, var(--kit-color-accent) 78%, light-dark(#dd4964, #ffcf95)),
+      color-mix(in srgb, var(--kit-color-accent) 74%, light-dark(#7658bf, #c6a6ff)));
+  }
+  .kit-button { letter-spacing: -.015em; }
+  .kit-button > svg { flex: none; width: 1rem; height: 1rem; }
+  .kit-button.bg-accent:enabled, .kit-switch-input:checked:enabled + .kit-switch-track {
+    background-image: var(--kit-fill);
+  }
+  .kit-button.bg-accent:enabled { box-shadow: 0 2px 5px color-mix(in srgb, var(--kit-color-accent) 20%, transparent); }
+  .kit-button.bg-accent:enabled:hover { filter: brightness(1.06); }
+  .kit-button:enabled:active { transform: translateY(1px); }
+  .kit-button-group { gap: 2px; }
+  .kit-switch-input:checked + .kit-switch-track .kit-switch-thumb { background: var(--kit-color-accent-foreground); }
+
+  .kit-choice {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    min-height: var(--kit-control-height);
+    padding: 6px 12px;
+    background: var(--kit-color-surface-subtle);
+    border-radius: var(--kit-radius-button);
+    overflow-wrap: anywhere;
+    transition: background-color var(--kit-duration-fast);
+  }
+  .kit-choice .type-body-small { font-weight: 540; }
+  .kit-choice:has(:enabled):hover { background: var(--kit-color-surface-muted); }
+  .kit-choice:has(:checked, [data-indeterminate]) { background: var(--kit-color-accent-subtle); color: var(--kit-color-accent-active); }
+  .kit-choice:has(:focus-visible) {
+    outline: var(--kit-focus-ring-width) solid var(--kit-color-focus);
+    outline-offset: var(--kit-focus-ring-offset);
+  }
+  .kit-choice:has(:disabled) { opacity: .72; cursor: not-allowed; }
+  .kit-choice:has([aria-invalid=true]) { background: var(--kit-color-danger-subtle); }
+  .kit-choice:has(.kit-choice-input[type=radio]:not(:checked)) > span:first-child {
+    position: absolute;
+    opacity: 0;
+  }
+  .kit-checkbox-visual { color: var(--kit-color-foreground-muted); border-radius: 6px; }
+  .kit-checkbox-mark { display: none; }
+  .kit-choice-input:is(:checked, [data-indeterminate]) + .kit-checkbox-visual {
+    background: var(--kit-fill);
+    color: var(--kit-color-accent-foreground);
+  }
+  .kit-choice-input:is(:checked, [data-indeterminate]) + span .kit-checkbox-add { display: none; }
+  .kit-choice-input:is(:checked, [data-indeterminate]) + span .kit-checkbox-mark { display: block; }
+  .kit-multi { min-width: 0; }
+  .kit-multi > legend, .kit-radio-group > legend { margin-bottom: 6px; }
+  .kit-multi > div, .kit-inline-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kit-multi .kit-choice, .kit-inline-choices .kit-choice, .kit-radio-group > .flex .kit-choice {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: 10px;
+  }
+  .kit-radio-group > .grid .kit-choice { width: 100%; justify-content: center; }
+  .kit-radio-group .kit-choice, .kit-inline-choices[role=radiogroup] .kit-choice { padding-inline: 18px; }
+  .kit-radio-group .kit-choice:has(:checked), .kit-inline-choices[role=radiogroup] .kit-choice:has(:checked) {
+    padding-inline: 7px;
+  }
+
+  .kit-select { position: relative; min-width: 0; container-type: inline-size; }
+  .kit-select-trigger, .kit-select [role=option] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: start;
+    width: 100%;
+    min-height: var(--kit-control-height);
+    border-radius: var(--kit-radius-control);
+    padding: 7px 12px;
+    overflow-wrap: anywhere;
+  }
+  .kit-select-trigger { background: var(--kit-color-surface-subtle); }
+  .kit-select-trigger > span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .kit-select-trigger[aria-expanded=true] { box-shadow: 0 0 0 2px var(--kit-color-accent-subtle); }
+  .kit-select-trigger[aria-expanded=true] > svg { transform: rotate(180deg); }
+  .kit-select-trigger:enabled:hover { background: var(--kit-color-surface-muted); }
+  .kit-select-trigger:disabled, .kit-select [role=option][aria-disabled=true] { color: var(--kit-color-foreground-disabled); }
+  .kit-select .kit-popup { width: 100cqi; padding: 4px; max-height: min(21rem, 48dvh, var(--kit-available-height, 48dvh)); }
+  .kit-select [role=option]:not([aria-disabled]) { cursor: pointer; }
+  .kit-select [role=option]:not([aria-disabled]):hover, .kit-select [data-current=true] { background: var(--kit-color-surface-muted); }
+  .kit-select [role=option][aria-selected=true] { color: var(--kit-color-accent-active); background: var(--kit-color-accent-subtle); }
+  .kit-select [role=option][data-current=true] { outline: 1px solid var(--kit-color-accent); outline-offset: -1px; }
+  :is(.kit-select-trigger, .kit-inline-choices, .rounded-control)[aria-invalid=true] {
+    box-shadow: inset 0 0 0 1px var(--kit-color-danger);
+  }
+
+  .kit-slider > input {
+    appearance: none;
+    background-image: linear-gradient(var(--kit-color-accent) 0 100%), linear-gradient(var(--kit-color-surface-muted) 0 100%);
+    background-repeat: no-repeat;
+    background-position: left center;
+  }
+  .kit-slider input::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 3px solid var(--kit-color-accent);
+    background: var(--kit-color-surface);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--kit-color-accent-subtle);
+  }
+  .kit-slider input::-moz-range-thumb {
+    border: 3px solid var(--kit-color-accent);
+    background: var(--kit-color-surface);
+    border-radius: 50%;
+  }
+  .kit-slider input:disabled { opacity: .55; }
+  @media (pointer: coarse) {
+    .kit-choice, .kit-select-trigger, .kit-select [role=option] { min-height: var(--kit-control-height-touch); }
+  }
+  @media (forced-colors: active) {
+    .kit-choice, .kit-button, .kit-select-trigger { border: 1px solid ButtonText; }
+    .kit-choice:has(:checked), .kit-select [aria-selected=true] { outline: 2px solid Highlight; }
+  }
+}

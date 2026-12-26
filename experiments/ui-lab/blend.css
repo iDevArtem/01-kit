@@ -1,0 +1,202 @@
+/* Second study. The original Index and Petal stay at the ends of the scale. */
+:root[data-series="blend"] {
+  --ink:light-dark(#34384a,#eeeffb);
+  --neutral:light-dark(#f5f6fa,#191c2a);
+  --sub:light-dark(#f2f3f7,#2b2e41);
+  --hint:light-dark(#65697b,#b4b8cc);
+  --paper:light-dark(#fff,#202230);
+  --edge:light-dark(#e0e3ee,#3e4050);
+}
+[data-id="6"]{--tone:#53698f;--tint:#e3eaf5}
+[data-id="7"]{--tone:#6d5ad9;--tint:#e8e7ff}
+[data-id="8"]{--tone:#248376;--tint:#d8f4ed}
+[data-id="9"]{--tone:#a2568c;--tint:#f9e4ee}
+.styles button{color:#393951}
+.styles button[aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 5px light-dark(var(--tone),var(--tint))}
+.styles button[data-id="5"][aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.styles button small{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
+.references{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;font-weight:540;min-height:36px;color:var(--ink)}
+.references input{width:16px;height:16px;accent-color:#6959c9}
+@media(min-width:1240px){
+  .limit:has(.board[data-four=true]){width:min(1490px,95%)}
+  .board[data-four=true]{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+}
+@media(min-width:936px) and (max-width:1239px){
+  .board[data-four=true]{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .limit:has(.board[data-four=true]){max-width:950px}
+}
+@media(max-width:935px){
+  .references{margin-left:4px}
+}
+
+/* Shared density and type scale. */
+.hybrid{
+  --pad:clamp(17px,6cqi,25px);--knob:15px;--height:41px;
+  --bg:light-dark(#fff,#242636);--fg:light-dark(#36394e,#f2f1ff);
+  --muted:light-dark(#707185,#b5b6cd);--line:light-dark(#e0e2ee,#414456);
+  --on:light-dark(#fff,#222236);
+  font-size:13px;letter-spacing:-.012em
+}
+.hybrid .panel>h2{
+  font-size:20px;letter-spacing:-.036em;font-weight:630
+}
+.hybrid :is(.body,.panel>fieldset){gap:16px}
+.hybrid .panel>fieldset{margin-top:21px}
+.hybrid .identity h2{font-size:24px}
+.hybrid .identity p{font-size:13px;margin-top:5px}
+.hybrid .entry :is(input,select){font-size:13px;padding-left:38px}
+.hybrid .entry svg{width:16px;left:13px}
+.hybrid .entry svg:last-child{left:auto}
+.hybrid :is(.field,legend,.meter,.team,.slider>.between){
+  font-size:12.5px;font-weight:575
+}
+.hybrid :is(.view label,.tags label,.priority label){font-size:12.5px}
+.hybrid .tags label{min-height:30px;padding-inline:9px;gap:5px}
+.hybrid .view label{min-height:33px}
+.hybrid :is(.tags,.view) svg{width:14px;height:14px}
+.hybrid .checks{gap:7px}
+.hybrid :is(.avatar,.people>span){width:33px;height:33px}
+.hybrid .team{padding-top:14px}
+.hybrid .checks input[type=checkbox]:not([role]){width:18px;height:18px;border-radius:5px}
+.hybrid .priority input{width:16px;height:16px}
+.hybrid .checks input[role=switch]{width:38px;height:22px}
+.hybrid .checks input[role=switch]::after{width:16px;height:16px}
+.hybrid .checks input[role=switch]:checked::after{transform:translateX(16px)}
+.hybrid .identity .circle{width:36px}
+.hybrid .identity .lucide{width:18px;height:18px}
+.hybrid .badge{font-size:11.5px;color:#3b4059;background:#ffffffea}
+
+/* 01 Mist. Compact toolbars, fine outlines, raised white thumb. */
+[data-board="6"]{background:light-dark(#f1f4f9,#161b26)}
+.sample[data-style="6"]{
+  --accent:light-dark(#52688e,#b2cafa);--soft:light-dark(#e9f0fc,#343f5a);
+  --bg:light-dark(#fff,#232c3d);--fg:light-dark(#39465f,#e7eeff);
+  --line:light-dark(#dbe2ec,#404f68);--quiet:light-dark(#eef2f8,#1c2332);
+  --r:8px;--radius:13px;--height:38px;--pad:clamp(16px,5.4cqi,22px);
+  --shadow:0 1px 2px #243d6608,0 4px 12px -6px #243d6616
+}
+[data-style="6"] .panel>h2{padding-bottom:14px;border-bottom:var(--rim)}
+[data-style="6"] .cover{aspect-ratio:2.45}
+[data-style="6"] :is(.badge,.circle,.tags label){border-radius:7px}
+[data-style="6"] .badge{padding:5px 9px}
+[data-style="6"] .primary{background:linear-gradient(to bottom,light-dark(#637da6,#c5d8ff),var(--accent));box-shadow:inset 0 1px #ffffff42,0 1px 2px #22355d1f}
+[data-style="6"] .entry :is(input,select),[data-style="6"] .secondary{box-shadow:0 1px 2px #162e5c0d}
+[data-style="6"] .view div{border:var(--rim);padding:0;overflow:hidden;background:var(--bg);gap:0}
+[data-style="6"] .view label{box-shadow:none;border-radius:0}
+[data-style="6"] .view label:has(:checked){background:var(--soft);box-shadow:none}
+[data-style="6"] .view label+label{border-left:var(--rim)}
+[data-style="6"] .tags label:has(:checked){border-color:var(--line)}
+[data-style="6"] .tags label:not(:has(:checked)){border-style:dashed}
+[data-style="6"] progress{height:5px}
+[data-style="6"] .slider input::-webkit-slider-runnable-track{height:4px}
+[data-style="6"] .slider input::-webkit-slider-thumb{margin-top:-5.5px;background:var(--bg);box-shadow:0 0 0 1.5px var(--accent),0 1px 4px #1a3d6d36}
+[data-style="6"] .panel>fieldset{gap:13px;margin-top:15px}
+[data-style="6"] .checks input[role=switch]{border-radius:7px}
+[data-style="6"] .checks input[role=switch]::after{border-radius:5px}
+
+/* 02 Iris. Precise lilac accents and shallow depth. */
+[data-board="7"]{background:radial-gradient(ellipse at 35% 65%,light-dark(#e8e8fc,#272844),transparent 66%),light-dark(#f5f5fb,#171825)}
+.sample[data-style="7"]{
+  --accent:light-dark(#6253bf,#baafff);--soft:light-dark(#eeecff,#373457);--quiet:light-dark(#f0f0f8,#1c1d30);
+  --r:10px;--radius:18px;--shadow:0 1px 3px #392f7710,0 12px 25px -14px #3c348428
+}
+[data-style="7"] .project{padding:7px}
+[data-style="7"] .body{padding:calc(var(--pad) - 6px)}
+[data-style="7"] .cover{border-radius:12px;aspect-ratio:2.22}
+[data-style="7"] .panel>h2 .lucide{color:var(--accent);width:19px;height:19px}
+[data-style="7"] .identity .circle{border-radius:11px}
+[data-style="7"] .entry :is(input,select){padding-left:41px;box-shadow:inset 0 1px 2px #43397809}
+[data-style="7"] .entry svg:first-child{color:var(--accent)}
+[data-style="7"] .entry:focus-within :is(input,select){outline:1px solid var(--accent);outline-offset:0;box-shadow:0 0 0 4px var(--soft)}
+[data-style="7"] .primary{
+  background:linear-gradient(180deg,light-dark(#8270ec,#d5cbff),light-dark(#6653cc,#b7abff));
+  box-shadow:inset 0 1px #ffffff40,0 1px 2px #31205c24,0 4px 9px -4px #5037c570;
+  border-color:light-dark(#6956cc,#ad9bff)
+}
+[data-style="7"] .secondary{box-shadow:0 1px 2px #564d7a14}
+[data-style="7"] .view div{border-radius:12px}
+[data-style="7"] .view label:has(:checked){box-shadow:0 1px 4px #473f801a,0 0 0 1px #473f8009}
+[data-style="7"] .tags label{border-radius:9px}
+[data-style="7"] .tags label:has(:checked){border-color:color-mix(in srgb,var(--accent) 18%,var(--soft))}
+[data-style="7"] .priority input[type=radio]:checked{background:var(--bg);border:1px solid var(--accent)}
+[data-style="7"] .priority input[type=radio]:checked::before{background:var(--accent)}
+[data-style="7"] progress{height:6px}
+[data-style="7"] progress::-webkit-progress-value{background:linear-gradient(100deg,#9985ef,var(--accent))}
+[data-style="7"] .slider input::-webkit-slider-runnable-track{height:6px}
+[data-style="7"] .slider input::-webkit-slider-thumb{margin-top:-5px;box-shadow:0 0 0 2px var(--bg),0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent),0 2px 5px 1px #4e488e3d}
+[data-style="7"] .checks input:checked{background:linear-gradient(160deg,light-dark(#8c7ef2,#c7bdff),var(--accent))}
+
+/* 03 Dew. Matte fields and grouped toggles, with a quieter teal accent. */
+[data-board="8"]{background:linear-gradient(160deg,light-dark(#f6faf9,#152321),light-dark(#e4f3ef,#182828))}
+.sample[data-style="8"]{
+  --fg:light-dark(#274744,#e4f4f0);--muted:light-dark(#597471,#aac2bc);
+  --bg:light-dark(#fff,#203432);--line:light-dark(#dfece9,#38524d);
+  --quiet:light-dark(#edf5f3,#172b29);--field:var(--quiet);--soft:light-dark(#dff5ef,#254b47);
+  --accent:light-dark(#16756a,#84dfc6);--on:light-dark(#fff,#173833);
+  --radius:19px;--r:12px;--height:42px;--shadow:0 2px 3px #15443808,0 12px 32px -16px #275a4c24
+}
+[data-style="8"] .cover{aspect-ratio:2.16}
+[data-style="8"] .entry :is(input,select){border-color:transparent;box-shadow:inset 0 1px 2px #235a520b}
+[data-style="8"] .entry :is(input,select):focus{background:var(--bg);outline:1px solid var(--accent);outline-offset:0}
+[data-style="8"] .checks{gap:0}
+[data-style="8"] .checks label{min-height:40px}
+[data-style="8"] .checks label+label{border-top:1px solid var(--line)}
+[data-style="8"] .checks input[type=checkbox]:not([role]){border-radius:7px}
+[data-style="8"] .checks input[role=switch]:checked{background:var(--soft);box-shadow:0 0 0 1px var(--accent)}
+[data-style="8"] .checks input[role=switch]:checked:after{background:var(--accent);box-shadow:none}
+[data-style="8"] .view div{padding:0;gap:5px;background:transparent}
+[data-style="8"] .view label{border:1px solid var(--line);border-radius:10px;min-height:38px}
+[data-style="8"] .view label:has(:checked){box-shadow:none;border-color:var(--accent);background:var(--soft)}
+[data-style="8"] .tags label{background:transparent}
+[data-style="8"] .tags label:has(:checked){background:var(--soft)}
+[data-style="8"] .priority input:checked{box-shadow:0 0 0 3px var(--soft)}
+[data-style="8"] .primary{border-radius:12px;box-shadow:0 2px 3px #00624f22}
+[data-style="8"] .secondary{border-color:transparent;color:var(--accent)}
+[data-style="8"] :is(.meter,.slider) strong{font-size:12px;padding:2px 7px;background:var(--soft);border-radius:7px}
+[data-style="8"] progress{height:7px}
+[data-style="8"] .slider input::-webkit-slider-thumb{border:3px solid var(--accent);background:var(--bg);box-shadow:0 1px 3px #153c3040}
+[data-style="8"] .panel>h2 .lucide{color:var(--accent);width:28px;height:28px;padding:5px;border-radius:9px;background:var(--soft)}
+
+/* 04 Silk. Warm lilac, button highlights and small floating accents. */
+[data-board="9"]{background:radial-gradient(ellipse at 15% 90%,light-dark(#ffe7e3,#352332),transparent 62%),light-dark(#f8f2fa,#211d2b)}
+.sample[data-style="9"]{
+  --fg:light-dark(#49394e,#fbeefa);--muted:light-dark(#786580,#d0b7cb);--line:light-dark(#efe4ec,#493649);
+  --accent:light-dark(#954f88,#edaee3);--soft:light-dark(#faeaf6,#50334f);--on:light-dark(#fff,#3c233e);
+  --bg:light-dark(#fffdff,#312638);--field:light-dark(#fbf7fb,#291e30);--quiet:light-dark(#f3ebf2,#271d2d);--height:43px;
+  --radius:23px;--r:13px;--shadow:0 16px 34px -19px #91508738,0 2px 6px #7e4f750a
+}
+[data-style="9"] .project{padding:9px}
+[data-style="9"] .body{padding:calc(var(--pad) - 7px)}
+[data-style="9"] .cover{border-radius:16px;aspect-ratio:2.1}
+[data-style="9"] .panel>h2{font-size:21px}
+[data-style="9"] .panel>h2 .lucide{color:var(--accent)}
+[data-style="9"] .entry :is(input,select){box-shadow:inset 0 1px 3px #54214809}
+[data-style="9"] :is(.primary,.secondary){border-radius:24px}
+[data-style="9"] .primary{
+  background:linear-gradient(140deg,light-dark(#ad5480,#ffbcb9),light-dark(#9051a2,#daabff));
+  box-shadow:inset 0 1px 1px #ffffff55,0 3px 6px #9c478b2e
+}
+[data-style="9"] .view div{padding:4px;border-radius:22px}
+[data-style="9"] .view label{border-radius:20px}
+[data-style="9"] .view label:has(:checked){box-shadow:0 1px 4px #56224921}
+[data-style="9"] .tags label:has(:checked){background:var(--bg);border-color:color-mix(in srgb,var(--accent) 54%,var(--line));box-shadow:0 1px 2px #56224912}
+[data-style="9"] .priority input:checked{background:var(--soft);border:1px solid var(--accent)}
+[data-style="9"] .priority input:checked::before{background:var(--accent)}
+[data-style="9"] .checks input[type=checkbox]:not([role]){border-radius:50%}
+[data-style="9"] .checks input[role=switch]:checked{background:linear-gradient(120deg,light-dark(#b15c87,#ffbcb9),var(--accent))}
+[data-style="9"] .slider input::-webkit-slider-thumb{background:var(--bg);border:3px solid var(--accent);box-shadow:0 0 0 4px var(--soft),0 2px 5px #512a4642}
+[data-style="9"] progress::-webkit-progress-value{background:linear-gradient(90deg,#db87a1,var(--accent))}
+
+@container(max-width:350px){
+  .sample.hybrid .tags label{padding-inline:7px;font-size:12px;gap:3px}
+  .sample.hybrid .priority label{font-size:12px;gap:4px}
+  .sample.hybrid .tags div,.sample.hybrid .priority div{gap:6px}
+  .sample.hybrid .priority div{justify-content:space-between}
+  .sample.hybrid .view label{font-size:12px;padding-inline:4px}
+  .sample.hybrid .actions button{padding-inline:6px}
+}
+@media(max-width:660px){
+  .sample.hybrid .entry :is(input,select){font-size:16px}
+  .sample.hybrid .panel{--height:44px}
+  .sample.hybrid .checks label{min-height:36px}
+}
